@@ -1,0 +1,165 @@
+
+```{r}
+library(dplyr)
+library(stringr)
+library(viridis)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+library(ggpubr)
+library(pheatmap)
+library(Matrix)
+library(RColorBrewer)
+library(scales)
+library(data.table)
+library(stats)
+library(tibble)
+library(tidyr)
+```
+
+
+```{r}
+setwd("D:/HLHS/2024 final version/13 fibroblast further analysis and mapping/2 fibroblast mapping/1 human genes mpab/")
+```
+
+
+```{r}
+mpab <- readRDS("D:/HLHS/2024 final version/3 mouse pab cleaning/3 fibroblast/mousepab_subset_cleaned_annotated.rds")
+DimPlot(mpab, reduction = "umap", label = TRUE, group.by = "annotation", split.by = "condition")
+```
+
+
+
+```{r}
+exp_mtx <- as.matrix(mpab@assays$SCT@data)
+```
+
+```{r}
+dim(exp_mtx)
+```
+
+```{r}
+mouse <- as.data.frame(row.names(exp_mtx))
+write.table(mouse, file="mousenames.tsv", sep="\t", quote=F, col.names=NA)
+```
+
+#gene names converted with https://biit.cs.ut.ee/gprofiler/orth
+```{r}
+convert <- read.csv2("D:/HLHS/2024 final version/13 fibroblast further analysis and mapping/2 fibroblast mapping/1 human genes mpab/gProfiler_mmusculus_hsapiens_6-25-2024_11-17-26 AM.csv", sep = ",", header = T, quote = "\"")
+
+convert <- convert[!duplicated(convert$g.),]
+
+mouse$human <- convert$ortholog_name
+
+colnames(mouse) <- c("mouse", "human")
+```
+
+```{r}
+dim(exp_mtx)
+```
+
+
+
+```{r}
+mouse <- mouse[mouse$human != "N/A",]
+mouse <- mouse[mouse$human != "",]
+dim(mouse)
+```
+
+```{r}
+mouse <- mouse[!duplicated(mouse$mouse),]
+dim(mouse)
+```
+
+```{r}
+mouse <- mouse[!duplicated(mouse$human),]
+dim(mouse)
+```
+
+```{r}
+exp_mtx <-subset(exp_mtx, rownames(exp_mtx) %in% mouse$mouse)
+```
+
+```{r}
+dim(exp_mtx)
+```
+
+
+
+
+```{r}
+exp_mtx <- exp_mtx[ order(row.names(exp_mtx)), ]
+before <- rownames(exp_mtx)
+```
+
+```{r}
+mouse <- mouse[ order(mouse$mouse),]
+```
+
+
+
+```{r}
+
+rownames(exp_mtx) <- mouse$human
+after <- rownames(exp_mtx)
+```
+
+```{r}
+tail(before)
+tail(after)
+```
+
+
+
+
+```{r}
+humangenes_mpab <- CreateSeuratObject(counts = exp_mtx, meta.data = mpab@meta.data )
+```
+
+```{r}
+humangenes_mpab[["umap"]] <- mpab[["umap"]]
+```
+
+```{r}
+a1<- FeaturePlot(mpab, features = "Scn7a")
+a2<- FeaturePlot(humangenes_mpab, features = "SCN7A")
+
+a3<- FeaturePlot(mpab, features = "Kazn")
+a4<- FeaturePlot(humangenes_mpab, features = "KAZN")
+
+a5<- FeaturePlot(mpab, features = "Postn")
+a6<- FeaturePlot(humangenes_mpab, features = "POSTN")
+
+a7<- FeaturePlot(mpab, features = "Pdzrn4")
+a8<- FeaturePlot(humangenes_mpab, features = "PDZRN4")
+
+```
+
+```{r}
+figure <- ggarrange(a1, a2, a3, a4, a5, a6, a7, a8,
+                    ncol = 2, nrow = 4)
+
+png(filename = "./pab mouse to human genes check.png", width = 25, height = 40, units = "cm", res = 300)
+figure
+dev.off()
+
+```
+
+```{r}
+rm(a1, a2, a3, a4, a5, a6, a7, a8)
+gc()
+```
+
+
+
+```{r}
+saveRDS(humangenes_mpab, file = "./humangenes_mpab.rds")
+```
+
+
+
+
+
