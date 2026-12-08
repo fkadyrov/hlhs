@@ -1,0 +1,753 @@
+
+```{r}
+library(dplyr)
+library(stringr)
+library(viridis)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+library(ggpubr)
+library(pheatmap)
+library(Matrix)
+library(RColorBrewer)
+library(scales)
+library(data.table)
+library(stats)
+library(tibble)
+library(tidyr)
+library(DESeq2)
+library(SingleCellExperiment)
+library(Matrix.utils)
+library(EnhancedVolcano)
+library(enrichR)
+library(tidyverse)
+```
+
+#working directory
+```{r}
+setwd("D:/HLHS/2024 final version/11 endocardium further analysis and mapping/1 endocardium further analysis/")
+```
+
+```{r}
+endocardium <- readRDS("D:/HLHS/2024 final version/5 hlhs cleaning/2 endocardium/hlhs_subset_cleaned_annotated.rds")
+```
+
+```{r}
+DimPlot(endocardium, reduction = "umap", group.by = "annotation")
+```
+
+
+```{r}
+DefaultAssay(endocardium) <- 'SCT'
+Idents(endocardium) <- "annotation"
+rna.rnamarkers <- FindAllMarkers(endocardium, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./endocardium marker list.csv", quote = FALSE)
+```
+
+
+#z scores of marker list genes
+```{r}
+#endoc0
+
+DefaultAssay(endocardium) <- "SCT"
+expdata <- GetAssayData(endocardium)
+zCM0 <- c('INHBA', 'CD55', 'NEAT1', 'PD4ED', 'ADAMTS1')
+pops<-list(zCM0)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$CM0_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "CM0_z", group.by = "annotation")
+```
+
+```{r}
+#endoc1
+
+DefaultAssay(endocardium) <- "SCT"
+expdata <- GetAssayData(endocardium)
+zCM1 <- c('NRG1', 'ACSM3', 'CXCL2', 'FOS')
+pops<-list(zCM1)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$CM1_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "CM1_z", group.by = "annotation")
+```
+
+```{r}
+#endoc2
+
+DefaultAssay(endocardium) <- "SCT"
+expdata <- GetAssayData(endocardium)
+zCM2 <- c('FAM155A', 'CNTN4', 'PRKG1', 'NAV3', 'NRXN3')
+pops<-list(zCM2)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$CM2_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "CM2_z", group.by = "annotation")
+```
+
+
+```{r}
+#endoc3
+
+DefaultAssay(endocardium) <- "SCT"
+expdata <- GetAssayData(endocardium)
+zCM3 <- c('LSAMP', 'ENOX1', 'PLD1', 'PLCB4')
+pops<-list(zCM3)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$CM3_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "CM3_z", group.by = "annotation")
+```
+
+```{r}
+png(filename = "./endocardium subcluster z dot plot.png", width = 25, height = 20, units = "cm", res = 300)
+DotPlot(object = endocardium, features = c("CM0_z", "CM1_z", "CM2_z", "CM3_z"), group.by = "annotation")
+dev.off()
+```
+
+#endocardium dimplot
+```{r}
+png(filename = "./hlhs endocardium.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(endocardium, reduction = 'umap', group.by = 'annotation', label.size = 7, label = FALSE, pt.size = 2)+
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+#endocardium dimplot split by condition
+```{r}
+png(filename = "./hlhs endocardium split.png", width = 60, height = 20, units = "cm", res = 300)
+DimPlot(endocardium, reduction = 'umap', group.by = 'annotation',label.size = 7, label = FALSE, split.by = "condition", pt.size = 3) +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+
+#bar plot
+```{r}
+png(filename="./hlhs endocardium stacked barplot.png", width=40, height=20, units="cm", res=300)
+ggplot(endocardium@meta.data, aes(x = condition, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+#heatmap on single cell level of top 10 upregulated and downregulated genes 
+
+```{r}
+donor_hlhs<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endocardium/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endocardium/syshf_nf_intersection_censored.tsv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(donorsig, hlhssig)
+
+#average across cell per condition
+
+Idents(endocardium) <- "condition"
+
+signatures_avg <- AverageExpression(endocardium, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average donor hlhs heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(nfsig, syshfsig)
+
+
+#average across cell per condition
+
+Idents(endocardium) <- "condition"
+
+signatures_avg <- AverageExpression(endocardium, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average nf syshf heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+#zscore of signature genes on split umap
+```{r}
+donor_hlhs<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endocardium/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endocardium/syshf_nf_intersection_censored.tsv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+#donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+#hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+#syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+#nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- as.vector(nfsig$X)
+```
+
+#donor
+```{r}
+
+DefaultAssay(endocardium) <- "SCT"
+expdata <- GetAssayData(endocardium)
+zDonor <- c(donorsig)
+pops<-list(zDonor)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$Donor_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "Donor_z", group.by = "condition")
+```
+
+```{r}
+fun <- function(x) {
+  if (x == "Donor") {"Donor"} 
+  else if (x == "NF") {"HLHS"}
+  else if (x == "SysHF") {"HLHS"}
+}
+
+endocardium$disease <- mapply(fun, endocardium$condition)
+
+DimPlot(endocardium, split.by = "disease", group.by = "annotation")
+```
+
+```{r}
+png(filename = "./donor signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "Donor_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#hlhs
+```{r}
+
+DefaultAssay(endocardium) <- "SCT"
+expdata <- GetAssayData(endocardium)
+zHLHS <- c(hlhssig)
+pops<-list(zHLHS)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$HLHS_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "HLHS_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./HLHS signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "HLHS_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#nf
+```{r}
+
+DefaultAssay(endocardium) <- "SCT"
+expdata <- GetAssayData(endocardium)
+zNF <- c(nfsig)
+pops<-list(zNF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$NF_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "NF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./NF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "NF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./NF signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "NF_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#syshf
+```{r}
+
+DefaultAssay(endocardium) <- "SCT"
+expdata <- GetAssayData(endocardium)
+zSysHF <- c(syshfsig)
+pops<-list(zSysHF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$SysHF_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "SysHF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./SysHF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "SysHF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./SysHF signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "SysHF_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+rna.markers <- read.csv(file ="./endocardium marker list.csv")
+```
+
+```{r}
+#wikipathways from enrichr website p val < 0.05 log fc > 0.25
+rna.markers <- subset(rna.markers, rna.markers$p_val_adj < 0.05)
+rna.markers <- subset(rna.markers, rna.markers$avg_log2FC > 0.25)
+write.csv(rna.markers, file ="./endocardium marker list 2.csv", quote = FALSE)
+```
+
+
+#hlhs signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_hlhs.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways hlhs signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#nf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_nf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways nf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#pdf
+```{r}
+p <- ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+
+ggsave(
+  filename = "./wikipathways nf signature.pdf",
+  plot = p,
+  device = cairo_pdf,
+  width = 15,
+  height = 15,
+  units = "cm"
+)
+```
+
+#syshf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_syshf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways syshf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#pdf
+```{r}
+p <- ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+
+ggsave(
+  filename = "./wikipathways syshf signature.pdf",
+  plot = p,
+  device = cairo_pdf,
+  width = 15,
+  height = 15,
+  units = "cm"
+)
+```
+
+
+
+#bmp signaling
+```{r}
+png(filename = "./bmp6 endocardium.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "BMP6", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish)&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./acvr1 endocardium.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "ACVR1", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish)&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./bmpr2 endocardium.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "BMPR2", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish)&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./bmpr1a endocardium.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "BMPR1A", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish)&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./bmpr1b endocardium.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "BMPR1B", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish)&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#average expression by sample
+```{r}
+average<- AverageExpression(endocardium, group.by = c('sample'))$SCT
+average <- as.data.frame(average)
+
+write.csv(average, "endocardium_average_sct.csv")
+```
+
+```{r}
+png(filename = "./BMP6 expression.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "BMP6", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#genes in top 10 wikipathways terms NF
+```{r}
+NF_term_genes <- c('MSN', 'EZR', 'NOS3', 'INSR', 'MSN', 'ALPL', 'EZR', 'NOS3', 'GRB10', 'PIK3R3', 'DUSP5', 'FLT1', 'NOS3', 'CDC42BPB', 'NDRG1', 'APOLD1', 'RAP1B', 'SDCBP', 'ADAMTS1', 'GRB10', 'RAPGEF1', 'MYH9', 'EZR', 'TMSB10', 'ADAMTS9', 'ADAMTS1', 'ALPL', 'PLAT', 'FGFR1', 'ADAMTS1', 'ALPL', 'PLAT', 'FGFR1', 'GSN', 'ACTN1', 'PIK3R3', 'MSN', 'EZR', 'SSH1', 'FGFR1', 'WWTR1', 'FLT1', 'INSR', 'VGLL4', 'FGFR1', 'ITGA9', 'WWTR1', 'PRKCH', 'FLT1', 'INSR', 'FGFR1', 'RAP1B', 'FLT1', 'INSR', 'PIK3R3', 'RAPGEF5', 'PLA1A', 'FGFR1')
+
+
+NF_term_genes <- unique(NF_term_genes)
+```
+
+```{r}
+#plotting on heatmap
+
+#average across cell per condition
+
+Idents(endocardium) <- "condition"
+
+signatures_avg <- AverageExpression(endocardium, assays = "SCT",
+                                           features = NF_term_genes, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./NF top 10 wikipathways genes heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+#genes in top 10 wikipathways terms SysHF
+```{r}
+SysHF_term_genes <- c('SERPINE1', 'CCN2', 'TGFBR2', 'LDLRAD4', 'TGFBR2', 'SMAD6', 'BMPR1B', 'EDN1', 'LIFR', 'FOS', 'SERPINE1', 'CCN2', 'TGFBR2', 'PDGFD', 'CCN2', 'TGFBR2', 'AKT3', 'PRKCA', 'CCN2', 'FOS', 'GAB1', 'LAMB1', 'PRKCA', 'MAOA', 'TXNRD1', 'FOS', 'AKT3', 'CCN2', 'PLXNA4', 'TGFBR2')
+
+SysHF_term_genes <- unique(SysHF_term_genes)
+```
+
+```{r}
+#plotting on heatmap
+
+#average across cell per condition
+
+Idents(endocardium) <- "condition"
+
+signatures_avg <- AverageExpression(endocardium, assays = "SCT",
+                                           features = SysHF_term_genes, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./SysHF top 10 wikipathways genes heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+
+
+```{r}
+VlnPlot(endocardium, features = c('CCN2'), split.by = "annotation", group.by = "condition")
+```  
+
+
+
+#pdf
+```{r}
+p <- VlnPlot(endocardium, features = c('CCN2'), split.by = "annotation", group.by = "condition")
+
+ggsave(
+  filename = "./endocardium ccn2 vlnplot.pdf",
+  plot = p,
+  device = cairo_pdf,
+  width = 10,
+  height = 12,
+  units = "cm"
+)
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
