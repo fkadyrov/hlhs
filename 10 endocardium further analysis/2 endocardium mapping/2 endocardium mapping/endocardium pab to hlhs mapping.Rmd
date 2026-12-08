@@ -1,0 +1,388 @@
+
+```{r}
+library(dplyr)
+library(stringr)
+library(viridis)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+library(ggpubr)
+library(pheatmap)
+library(Matrix)
+library(RColorBrewer)
+library(scales)
+library(data.table)
+library(stats)
+library(tibble)
+library(tidyr)
+library(biomaRt)
+```
+
+
+```{r}
+setwd("E:/HLHS/2024 final version/11 endocardium further analysis and mapping/2 endocardium mapping/2 endocardium mapping")
+```
+
+```{r}
+hlhs <- readRDS("D:/HLHS/2024 final version/5 hlhs cleaning/2 endocardium/hlhs_subset_cleaned_annotated.rds")
+DimPlot(hlhs, reduction = "umap", label = TRUE, group.by = "annotation")
+```
+
+```{r}
+hlhs <- RunSPCA(hlhs, assay = 'SCT', graph = 'SCT_snn')
+DimPlot(hlhs, reduction = "umap", label = TRUE, group.by = "annotation")
+```
+
+```{r}
+mpab <- readRDS("E:/HLHS/2024 final version/11 endocardium further analysis and mapping/2 endocardium mapping/1 human genes mpab/humangenes_mpab.rds")
+DimPlot(mpab, reduction = "umap", label = TRUE, group.by = "annotation", split.by = "condition")
+```
+
+
+
+
+```{r}
+anchors <- FindTransferAnchors(
+  reference = hlhs,
+  query = mpab,
+  normalization.method = "SCT",
+  reference.reduction = "spca",
+  reference.assay = "SCT",
+  dims = 1:40
+)
+```
+
+
+
+
+```{r}
+mpab <- MapQuery(
+  anchorset = anchors,
+  query = mpab,
+  reference = hlhs,
+  refdata = list(
+    celltype = "annotation"
+  ),
+  reference.reduction = "spca",
+  reduction.model = "umap"
+)
+```
+
+```{r}
+DimPlot(mpab, reduction = "ref.umap", group.by = "predicted.celltype")
+```
+
+```{r}
+saveRDS(mpab, "./mpab_hlhs_mapped.rds")
+```
+
+```{r}
+mpab <- readRDS("./mpab_hlhs_mapped.rds")
+DimPlot(mpab, reduction = "ref.umap", group.by = 'predicted.celltype', split.by = "condition", label = TRUE)
+```
+
+```{r}
+Idents(mpab) <- "predicted.celltype"
+mpab.averageexpression <- AverageExpression(mpab, features = c('endoc0', 'endoc1', 'endoc2', 'endoc3'), assays = "prediction.score.celltype")
+
+mpab.averageexpression <- as.matrix(mpab.averageexpression)
+mapping_scores <- mpab.averageexpression[[1]]
+
+list <- c('endoc0', 'endoc1', 'endoc2', 'endoc3')
+
+png(filename="./mapping scores mpab hlhs heatmap.png", width = 30, height = 30, units ="cm", res =300)
+pheatmap(mapping_scores[,list], color=colorRampPalette(c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"))(50), scale="none", cellheight = 30, cellwidth = 30, cexCol=0.5, cluster_rows=FALSE, fontsize_row=25, fontsize_col=25, cluster_cols = FALSE, legend = TRUE, fontsize = 20)
+dev.off()
+```
+
+
+
+
+#mapping scores with query identities 
+
+```{r}
+Idents(mpab) <- "annotation"
+mpab.averageexpression <- AverageExpression(mpab, features = c('endoc0', 'endoc1', 'endoc2', 'endoc3'), assays = "prediction.score.celltype")
+
+mpab.averageexpression <- as.matrix(mpab.averageexpression)
+
+mapping_scores <- mpab.averageexpression[[1]]
+
+
+
+list <- c('endoc1', 'endoc2', 'endoc3')
+
+png(filename="./mapping scores mpab hlhs query heatmap.png", width = 30, height = 30, units ="cm", res =300)
+pheatmap(mapping_scores[,list], color=colorRampPalette(c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"))(50), scale="none", cellheight = 30, cellwidth = 30, cexCol=0.5, cluster_rows=FALSE, fontsize_row=25, fontsize_col=25, cluster_cols = FALSE, legend = TRUE, fontsize = 20)
+dev.off()
+```
+
+
+
+
+```{r}
+mpab$condition <- factor(x = mpab$condition, levels = c('normal', 'moderate', 'severe'))
+```
+
+```{r}
+mpab$predicted.celltype <- factor(x = mpab$predicted.celltype, levels = c('endoc0', 'endoc1', 'endoc2', 'endoc3'))
+```
+
+```{r}
+png(filename="./mpab_hlhs_mapped_dimplot.png", width=25, height=20, units="cm", res=600)
+DimPlot(mpab, reduction = "ref.umap", label = FALSE, group.by = "predicted.celltype", pt.size = 2) + coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","#db6d00","#b66dff","#6db6ff","#ffff6d","#ffb6db","#b6dbff","#924900"))
+dev.off()
+```
+
+```{r}
+png(filename="./mpab_hlhs_mapped_dimplot_condition.png", width=60, height=20, units="cm", res=600)
+DimPlot(mpab, reduction = "ref.umap", label = FALSE, group.by = "predicted.celltype", pt.size = 4, split.by = "condition") + coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","#db6d00","#b66dff","#6db6ff","#ffff6d","#ffb6db","#b6dbff","#924900"))
+dev.off()
+```
+
+```{r}
+png(filename="./mpab_hlhs_mapped_barplot.png", width=40, height=20, units="cm", res=600)
+ggplot(mpab@meta.data, aes(x = condition, fill = predicted.celltype)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","#db6d00","#b66dff","#6db6ff","#ffff6d","#ffb6db","#b6dbff","#924900"))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+
+#markerlist
+```{r}
+DefaultAssay(mpab) <- 'RNA'
+Idents(mpab) <- "predicted.celltype"
+rna.markers <- FindAllMarkers(mpab, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.markers, file ="./humangenes_mpab_markerlist_predictedcelltype.csv", quote = FALSE)
+```
+
+```{r}
+FeaturePlot(mpab, features = "ATP1A1", reduction = "ref.umap", split.by = "condition")
+FeaturePlot(mpab, features = "BMP6", reduction = "ref.umap", split.by = "condition")
+FeaturePlot(mpab, features = "NRG1", reduction = "ref.umap", split.by = "condition")
+```
+
+```{r}
+png(filename = "./ATP1A1 mapped mpab.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(mpab, features = "ATP1A1", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./BMP6 mapped mpab.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(mpab, features = "BMP6", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./NRG1 mapped mpab.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(mpab, features = "NRG1", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+
+
+
+#zscore of signature genes on split umap
+
+```{r}
+donor_hlhs<-read.table("E:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endocardium/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("E:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endocardium/syshf_nf_intersection_censored.tsv")
+```
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+#donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+#hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+#syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+#nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- as.vector(nfsig$X)
+```
+
+```{r}
+endocardium <- mpab
+```
+
+
+
+
+```{r}
+fun <- function(x) {
+  if (x == "normal") {"Normal"} 
+  else if (x == "moderate") {"PAB"}
+  else if (x == "severe") {"PAB"}
+}
+
+endocardium$disease <- mapply(fun, endocardium$condition)
+
+DimPlot(endocardium, split.by = "disease", group.by = "annotation")
+```
+
+
+
+#hlhs
+```{r}
+
+DefaultAssay(endocardium) <- "RNA"
+expdata <- GetAssayData(endocardium)
+zHLHS <- c(hlhssig)
+pops<-list(zHLHS)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$HLHS_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "HLHS_z", group.by = "condition")
+```
+
+#nf
+```{r}
+
+DefaultAssay(endocardium) <- "RNA"
+expdata <- GetAssayData(endocardium)
+zNF <- c(nfsig)
+pops<-list(zNF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$NF_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "NF_z", group.by = "condition")
+```
+
+#syshf
+```{r}
+
+DefaultAssay(endocardium) <- "RNA"
+expdata <- GetAssayData(endocardium)
+zSysHF <- c(syshfsig)
+pops<-list(zSysHF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endocardium@meta.data$SysHF_z<-z_scores[1,]
+
+DotPlot(object = endocardium, features = "SysHF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./endocardium hlhs signatures on pab data.png", width = 15, height = 10, units = "cm", res = 300)
+DotPlot(object = endocardium, features = c('NF_z', 'SysHF_z', 'HLHS_z'), group.by = "condition")+ theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
+dev.off()
+```
+
+```{r}
+png(filename = "./HLHS signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "HLHS_z", reduction = "ref.umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+
+
+```{r}
+png(filename = "./NF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "NF_z", reduction = "ref.umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+
+
+```{r}
+png(filename = "./SysHF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endocardium, features = "SysHF_z", reduction = "ref.umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#average expression by sample
+#note that object was generated from SCT counts matrix
+```{r}
+average<- AverageExpression(endocardium, group.by = c('sample'))$RNA
+average <- as.data.frame(average)
+
+write.csv(average, "endocardium_average_sct_mpab.csv")
+```
+
+
+
