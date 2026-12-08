@@ -1,0 +1,340 @@
+
+```{r}
+library(dplyr)
+library(stringr)
+library(viridis)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+library(ggpubr)
+library(pheatmap)
+library(Matrix)
+library(RColorBrewer)
+library(scales)
+library(data.table)
+library(stats)
+library(tibble)
+library(tidyr)
+library(biomaRt)
+```
+
+
+```{r}
+setwd("D:/HLHS/2024 final version/13 fibroblast further analysis and mapping/2 fibroblast mapping/2 fibroblast mapping")
+```
+
+```{r}
+hlhs <- readRDS("E:/HLHS/2024 final version/13 fibroblast further analysis and mapping/1 fibroblast further analysis/fibroblast_manual.rds")
+DimPlot(hlhs, reduction = "umap", label = TRUE, group.by = "annotation")
+```
+
+```{r}
+hlhs <- RunSPCA(hlhs, assay = 'SCT', graph = 'SCT_snn')
+DimPlot(hlhs, reduction = "umap", label = TRUE, group.by = "annotation")
+```
+
+```{r}
+mpab <- readRDS("E:/HLHS/2024 final version/13 fibroblast further analysis and mapping/2 fibroblast mapping/1 human genes mpab/humangenes_mpab.rds")
+DimPlot(mpab, reduction = "umap", label = TRUE, group.by = "annotation", split.by = "condition")
+```
+
+
+
+
+```{r}
+anchors <- FindTransferAnchors(
+  reference = hlhs,
+  query = mpab,
+  normalization.method = "SCT",
+  reference.reduction = "spca",
+  reference.assay = "SCT",
+  dims = 1:40
+)
+```
+
+
+
+
+```{r}
+mpab <- MapQuery(
+  anchorset = anchors,
+  query = mpab,
+  reference = hlhs,
+  refdata = list(
+    celltype = "annotation"
+  ),
+  reference.reduction = "spca",
+  reduction.model = "umap"
+)
+```
+
+```{r}
+DimPlot(mpab, reduction = "ref.umap", group.by = "predicted.celltype")
+```
+
+```{r}
+saveRDS(mpab, "./mpab_hlhs_mapped.rds")
+```
+
+```{r}
+mpab <- readRDS("./mpab_hlhs_mapped.rds")
+DimPlot(mpab, reduction = "ref.umap", group.by = 'predicted.celltype', split.by = "condition", label = TRUE)
+```
+
+```{r}
+FeaturePlot(mpab, features = "POSTN")
+FeaturePlot(mpab, features = "FAP")
+FeaturePlot(mpab, features = "POSTN", split.by = "condition", pt.size = 1)
+FeaturePlot(mpab, features = "FAP", split.by = "condition", pt.size = 1)
+```
+
+
+```{r}
+Idents(mpab) <- "predicted.celltype"
+mpab.averageexpression <- AverageExpression(mpab, features = c('fb0', 'fb1', 'fb2', 'activated', 'fb3', 'fb4', 'fb5', 'fb6', 'fb7', 'fb8', 'fb9'), assays = "prediction.score.celltype")
+
+mpab.averageexpression <- as.matrix(mpab.averageexpression)
+mapping_scores <- mpab.averageexpression[[1]]
+
+list <- c('fb0', 'fb1', 'fb2', 'activated', 'fb3', 'fb4', 'fb8')
+
+png(filename="./mapping scores mpab hlhs heatmap.png", width = 30, height = 30, units ="cm", res =300)
+pheatmap(mapping_scores[,list], color=colorRampPalette(c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"))(50), scale="none", cellheight = 30, cellwidth = 30, cexCol=0.5, cluster_rows=FALSE, fontsize_row=25, fontsize_col=25, cluster_cols = FALSE, legend = TRUE, fontsize = 20)
+dev.off()
+```
+
+
+
+
+
+
+
+
+```{r}
+mpab$condition <- factor(x = mpab$condition, levels = c('normal', 'moderate', 'severe'))
+```
+
+```{r}
+mpab$predicted.celltype <- factor(x = mpab$predicted.celltype, levels = c('fb0', 'fb1', 'fb2', 'activated', 'fb3', 'fb4', 'fb8'))
+```
+
+```{r}
+png(filename="./mpab_hlhs_mapped_dimplot.png", width=25, height=20, units="cm", res=600)
+DimPlot(mpab, reduction = "ref.umap", label = FALSE, group.by = "predicted.celltype", pt.size = 2) + coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#b66dff","#6db6ff","#ffff6d","#ffb6db","#b6dbff","#924900"))
+dev.off()
+```
+
+```{r}
+png(filename="./mpab_hlhs_mapped_dimplot_condition.png", width=60, height=20, units="cm", res=600)
+DimPlot(mpab, reduction = "ref.umap", label = FALSE, group.by = "predicted.celltype", pt.size = 4, split.by = "condition") + coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#b66dff","#6db6ff","#ffff6d","#ffb6db","#b6dbff","#924900"))
+dev.off()
+```
+
+```{r}
+png(filename="./mpab_hlhs_mapped_barplot.png", width=40, height=20, units="cm", res=600)
+ggplot(mpab@meta.data, aes(x = condition, fill = predicted.celltype)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#b66dff","#6db6ff","#ffff6d","#ffb6db","#b6dbff","#924900"))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+
+#markerlist
+```{r}
+DefaultAssay(mpab) <- 'RNA'
+Idents(mpab) <- "predicted.celltype"
+rna.markers <- FindAllMarkers(mpab, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.markers, file ="./humangenes_mpab_markerlist_predictedcelltype.csv", quote = FALSE)
+```
+
+```{r}
+donor_hlhs<-read.table("E:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/fibroblast/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("E:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/fibroblast/syshf_nf_intersection_censored.tsv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+#donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+#hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+#syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+#nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+
+
+#nf mpab
+```{r}
+
+DefaultAssay(mpab) <- "RNA"
+expdata <- GetAssayData(mpab)
+zNF <- c(nfsig)
+pops<-list(zNF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+mpab@meta.data$NF_z<-z_scores[1,]
+
+DotPlot(object = mpab, features = "NF_z", group.by = "condition")
+```
+
+
+
+#syshf mpab
+```{r}
+DefaultAssay(mpab) <- "RNA"
+expdata <- GetAssayData(mpab)
+zHF <- c(syshfsig)
+pops<-list(zHF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+mpab@meta.data$HF_z<-z_scores[1,]
+
+DotPlot(object = mpab, features = "HF_z", group.by = "condition")
+```
+
+#hlhs mpab
+```{r}
+DefaultAssay(mpab) <- "RNA"
+expdata <- GetAssayData(mpab)
+zHLHS <- c(hlhssig)
+pops<-list(zHLHS)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+mpab@meta.data$HLHS_z<-z_scores[1,]
+
+DotPlot(object = mpab, features = "HLHS_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./fibroblast hlhs signatures on pab data.png", width = 15, height = 10, units = "cm", res = 300)
+DotPlot(object = mpab, features = c('NF_z', 'HF_z', 'HLHS_z'), group.by = "condition")+ theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
+dev.off()
+```
+
+```{r}
+png(filename = "./NF mpab signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(mpab, features = "NF_z", reduction = "ref.umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./NF mpab signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(mpab, features = "NF_z", reduction = "ref.umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./SysHF mpab signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(mpab, features = "HF_z", reduction = "ref.umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./SysHF mpab signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(mpab, features = "HF_z", reduction = "ref.umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./HLHS mpab signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(mpab, features = "HLHS_z", reduction = "ref.umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./HLHS mpab signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(mpab, features = "HLHS_z", reduction = "ref.umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+fun <- function(x) {
+  if (x == "normal") {"Normal"} 
+  else if (x == "moderate") {"PAB"}
+  else if (x == "severe") {"PAB"}
+}
+
+mpab$disease <- mapply(fun, mpab$condition)
+
+```
+
+
+
+#average expression by sample
+#note that object was generated from SCT counts matrix
+```{r}
+average<- AverageExpression(mpab, group.by = c('sample'))$RNA
+average <- as.data.frame(average)
+
+write.csv(average, "fibroblast_average_sct_mpab.csv")
+```
