@@ -1,0 +1,701 @@
+
+```{r}
+library(dplyr)
+library(stringr)
+library(viridis)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+library(ggpubr)
+library(pheatmap)
+library(Matrix)
+library(RColorBrewer)
+library(scales)
+library(data.table)
+library(stats)
+library(tibble)
+library(tidyr)
+library(DESeq2)
+library(SingleCellExperiment)
+#library(Matrix.utils)
+#library(EnhancedVolcano)
+library(enrichR)
+library(tidyverse)
+```
+
+#working directory
+```{r}
+setwd("E:/HLHS/2024 final version/12 cardiomyocyte further analysis and mapping/1 cardiomyocyte further analysis/")
+```
+
+```{r}
+cardiomyocyte <- readRDS("E:/HLHS/2024 final version/5 hlhs cleaning/1 cardiomyocyte/hlhs_subset_cleaned_annotated.rds")
+```
+
+```{r}
+DimPlot(cardiomyocyte, reduction = "umap", group.by = "annotation")
+```
+
+
+```{r}
+DefaultAssay(cardiomyocyte) <- 'SCT'
+Idents(cardiomyocyte) <- "annotation"
+rna.rnamarkers <- FindAllMarkers(cardiomyocyte, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./cardiomyocyte marker list.csv", quote = FALSE)
+```
+
+
+#z scores of marker list genes
+```{r}
+#cm0
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zCM0 <- c('FHL2', 'MYOM2', 'TTTY14', 'TTTY10', 'PDZD2')
+pops<-list(zCM0)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$CM0_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "CM0_z", group.by = "annotation")
+```
+
+```{r}
+#cm1
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zCM1 <- c('XIRP2', 'LMCD1', 'FLNC', 'ANKRD1', 'NPPB')
+pops<-list(zCM1)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$CM1_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "CM1_z", group.by = "annotation")
+```
+
+```{r}
+#cm2
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zCM2 <- c('GRXCR2', 'TMEM178B', 'PRELID2', 'FGF12', 'CORIN')
+pops<-list(zCM2)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$CM2_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "CM2_z", group.by = "annotation")
+```
+
+
+```{r}
+#cm3
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zCM3 <- c('TANC1', 'CFAP61', 'PPARGC1A', 'PHACTR1', 'EDNRA')
+pops<-list(zCM3)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$CM3_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "CM3_z", group.by = "annotation")
+```
+
+```{r}
+#cm4
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zCM4 <- c('SGMS2', 'TMX4', 'FOSB', 'PDLIM3', 'CSRP3')
+pops<-list(zCM4)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$CM4_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "CM4_z", group.by = "annotation")
+```
+
+```{r}
+#cm5
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zCM5 <- c('GPC5', 'GRIK2', 'BMPR1B', 'TMEM178B', 'PDE1A')
+pops<-list(zCM5)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$CM5_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "CM5_z", group.by = "annotation")
+```
+
+```{r}
+#cm6
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zCM6 <- c('HCN1', 'FGF12', 'KIF26B', 'SGCD', 'TSC22D1')
+pops<-list(zCM6)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$CM6_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "CM6_z", group.by = "annotation")
+```
+
+```{r}
+#cm7
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zCM7 <- c('ZNF804A', 'CORIN', 'FHL2', 'SNAP91', 'SLIT3')
+pops<-list(zCM7)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$CM7_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "CM7_z", group.by = "annotation")
+```
+
+
+```{r}
+png(filename = "./cardiomyocyte subcluster z dot plot.png", width = 25, height = 20, units = "cm", res = 300)
+DotPlot(object = cardiomyocyte, features = c("CM0_z", "CM1_z", "CM2_z", "CM3_z", 'CM4_z', 'CM5_z', 'CM6_z', 'CM7_z'), group.by = "annotation")
+dev.off()
+```
+
+```{r}
+png(filename = "./cardiomyocyte subcluster z dot plot 0 to 2.png", width = 25, height = 20, units = "cm", res = 300)
+DotPlot(object = cardiomyocyte, features = c("CM0_z", "CM1_z", "CM2_z", "CM3_z", 'CM4_z', 'CM5_z', 'CM6_z', 'CM7_z'), group.by = "annotation")+ 
+            scale_color_gradientn(colors = c("white", "blue"), 
+                                  limits = c(0, 2), 
+                                  oob = scales::squish)
+dev.off()
+```
+
+#cardiomyocyte dimplot
+```{r}
+png(filename = "./hlhs cardiomyocyte.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(cardiomyocyte, reduction = 'umap', group.by = 'annotation', label.size = 7, label = FALSE, pt.size = 2) +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+#cardiomyocyte dimplot split by condition
+```{r}
+png(filename = "./hlhs cardiomyocyte split.png", width = 70, height = 20, units = "cm", res = 300)
+DimPlot(cardiomyocyte, reduction = 'umap', group.by = 'annotation',label.size = 7, label = FALSE, split.by = "condition", pt.size = 4)+ 
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+
+#bar plot
+```{r}
+png(filename="./hlhs cardiomyocyte stacked barplot.png", width=40, height=20, units="cm", res=300)
+ggplot(cardiomyocyte@meta.data, aes(x = condition, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+#heatmap on single cell level of top 10 upregulated and downregulated genes 
+
+```{r}
+donor_hlhs<-read.csv("D:/HLHS/2024 final version/7 hlhs sc dex/donor_hlhs/cardiomyocyte_Donorcardiomyocyte_HLHS.csv")
+systolichf_nf<-read.csv("D:/HLHS/2024 final version/7 hlhs sc dex/nf_syshf/cardiomyocyte_NFcardiomyocyte_SysHF.csv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(donorsig, hlhssig)
+
+#average across cell per condition
+
+Idents(cardiomyocyte) <- "condition"
+
+signatures_avg <- AverageExpression(cardiomyocyte, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average donor hlhs heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(nfsig, syshfsig)
+
+
+#average across cell per condition
+
+Idents(cardiomyocyte) <- "condition"
+
+signatures_avg <- AverageExpression(cardiomyocyte, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average nf syshf heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+#zscore of signature genes on split umap
+
+#signatures
+```{r}
+donor_hlhs<-read.csv("E:/HLHS/2024 final version/7 hlhs sc dex/donor_hlhs/cardiomyocyte_Donorcardiomyocyte_HLHS.csv")
+systolichf_nf<-read.csv("E:/HLHS/2024 final version/7 hlhs sc dex/nf_syshf/cardiomyocyte_NFcardiomyocyte_SysHF.csv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+#donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+#hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+#syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+#nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+#donor
+```{r}
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zDonor <- c(donorsig)
+pops<-list(zDonor)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$Donor_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "Donor_z", group.by = "condition")
+```
+
+```{r}
+fun <- function(x) {
+  if (x == "Donor") {"Donor"} 
+  else if (x == "NF") {"HLHS"}
+  else if (x == "SysHF") {"HLHS"}
+}
+
+cardiomyocyte$disease <- mapply(fun, cardiomyocyte$condition)
+
+DimPlot(cardiomyocyte, split.by = "disease", group.by = "annotation")
+```
+
+```{r}
+png(filename = "./donor signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(cardiomyocyte, features = "Donor_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./donor signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(cardiomyocyte, features = "Donor_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#hlhs
+```{r}
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zHLHS <- c(hlhssig)
+pops<-list(zHLHS)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$HLHS_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "HLHS_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./HLHS signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(cardiomyocyte, features = "HLHS_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./HLHS signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(cardiomyocyte, features = "HLHS_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#nf
+```{r}
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zNF <- c(nfsig)
+pops<-list(zNF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$NF_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "NF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./NF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(cardiomyocyte, features = "NF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#syshf
+```{r}
+
+DefaultAssay(cardiomyocyte) <- "SCT"
+expdata <- GetAssayData(cardiomyocyte)
+zSysHF <- c(syshfsig)
+pops<-list(zSysHF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+cardiomyocyte@meta.data$SysHF_z<-z_scores[1,]
+
+DotPlot(object = cardiomyocyte, features = "SysHF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./SysHF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(cardiomyocyte, features = "SysHF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#hlhs signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_hlhs.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways hlhs signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#pdf
+```{r}
+p <- ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+
+ggsave(
+  filename = "./wikipathways hlhs signature.pdf",
+  plot = p,
+  device = cairo_pdf,
+  width = 15,
+  height = 15,
+  units = "cm"
+)
+```
+
+
+#nf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_nf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways nf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+
+#syshf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_syshf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways syshf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#bar plot
+```{r}
+png(filename="./hlhs disease cardiomyocyte stacked barplot.png", width=40, height=20, units="cm", res=300)
+ggplot(cardiomyocyte@meta.data, aes(x = disease, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+
+
