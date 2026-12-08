@@ -1,0 +1,695 @@
+
+```{r}
+library(dplyr)
+library(stringr)
+library(viridis)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+library(ggpubr)
+library(pheatmap)
+library(Matrix)
+library(RColorBrewer)
+library(scales)
+library(data.table)
+library(stats)
+library(tibble)
+library(tidyr)
+library(DESeq2)
+library(SingleCellExperiment)
+library(Matrix.utils)
+library(EnhancedVolcano)
+library(enrichR)
+library(tidyverse)
+```
+
+#working directory
+```{r}
+setwd("D:/HLHS/2024 final version/14 endothelium further analysis and mapping/1 endothelium further analysis/")
+```
+
+```{r}
+endothelium <- readRDS("D:/HLHS/2024 final version/5 hlhs cleaning/4 endothelium/hlhs_subset_cleaned_annotated.rds")
+```
+
+```{r}
+DimPlot(endothelium, reduction = "umap", group.by = "annotation")
+```
+
+
+```{r}
+DefaultAssay(endothelium) <- 'SCT'
+Idents(endothelium) <- "annotation"
+rna.rnamarkers <- FindAllMarkers(endothelium, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./endothelium marker list.csv", quote = FALSE)
+```
+
+
+#z scores of marker list genes
+```{r}
+#capillary1
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zCM0 <- c('ABLIM3', 'CD36', 'ITGA1', 'BTNL9', 'MGLL')
+pops<-list(zCM0)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$cap1_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "cap1_z", group.by = "annotation")
+```
+
+```{r}
+#vein
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zCM1 <- c('TSHZ2', 'NRG3', 'SNTG2', 'RGS6', 'IGFBP5')
+pops<-list(zCM1)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$vein_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "vein_z", group.by = "annotation")
+```
+
+```{r}
+#artery1
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zCM2 <- c('NEBL', 'PCSK5', 'ARL15', 'FUT8', 'MAST4')
+pops<-list(zCM2)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$art1_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "art1_z", group.by = "annotation")
+```
+
+
+```{r}
+#artery2
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zCM3 <- c('DKK2', 'NKAIN2', 'CSMD1', 'ELN', 'ADAMTS1')
+pops<-list(zCM3)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$art2_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "art2_z", group.by = "annotation")
+```
+
+```{r}
+#capillary2
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zCM4 <- c('SNTG2', 'MYRIP', 'PRSS23', 'FRMD4B')
+pops<-list(zCM4)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$cap2_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "cap2_z", group.by = "annotation")
+```
+
+```{r}
+#capillary3
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zCM5 <- c('BTNL9', 'PPARG', 'DACH1', 'CD36', 'TIMP3')
+pops<-list(zCM5)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$cap3_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "cap3_z", group.by = "annotation")
+```
+
+```{r}
+#capillary4
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zCM6 <- c('PTCHD4', 'SLC9C1', 'PKD1L1', 'ASCC3', 'CA4')
+pops<-list(zCM6)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$cap4_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "cap4_z", group.by = "annotation")
+```
+
+
+
+```{r}
+png(filename = "./endothelium subcluster z dot plot.png", width = 25, height = 20, units = "cm", res = 300)
+DotPlot(object = endothelium, features = c("cap1_z", "vein_z", "art1_z", "art2_z", 'cap2_z', 'cap3_z', 'cap4_z'), group.by = "annotation")
+dev.off()
+```
+
+#endothelium dimplot
+```{r}
+png(filename = "./hlhs endothelium.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(endothelium, reduction = 'umap', group.by = 'annotation', label.size = 7, label = FALSE, pt.size = 2)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+#endothelium dimplot split by condition
+```{r}
+png(filename = "./hlhs endothelium split.png", width = 90, height = 20, units = "cm", res = 300)
+DimPlot(endothelium, reduction = 'umap', group.by = 'annotation',label.size = 7, label = FALSE, split.by = "condition", pt.size = 4)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+
+#bar plot
+```{r}
+png(filename="./hlhs endothelium stacked barplot.png", width=40, height=20, units="cm", res=300)
+ggplot(endothelium@meta.data, aes(x = condition, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+#heatmap on single cell level of top 10 upregulated and downregulated genes 
+
+```{r}
+donor_hlhs<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endothelium/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endothelium/syshf_nf_intersection_censored.tsv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(donorsig, hlhssig)
+
+#average across cell per condition
+
+Idents(endothelium) <- "condition"
+
+signatures_avg <- AverageExpression(endothelium, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average donor hlhs heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(nfsig, syshfsig)
+
+
+#average across cell per condition
+
+Idents(endothelium) <- "condition"
+
+signatures_avg <- AverageExpression(endothelium, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average nf syshf heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+#zscore of signature genes on split umap
+
+#signatures
+
+```{r}
+donor_hlhs<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endothelium/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endothelium/syshf_nf_intersection_censored.tsv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+#donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+#hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+#syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+#nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+#donor
+```{r}
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zDonor <- c(donorsig)
+pops<-list(zDonor)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$Donor_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "Donor_z", group.by = "condition")
+```
+
+```{r}
+fun <- function(x) {
+  if (x == "Donor") {"Donor"} 
+  else if (x == "NF") {"HLHS"}
+  else if (x == "SysHF") {"HLHS"}
+}
+
+endothelium$disease <- mapply(fun, endothelium$condition)
+
+DimPlot(endothelium, split.by = "disease", group.by = "annotation")
+```
+
+```{r}
+png(filename = "./donor signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(endothelium, features = "Donor_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./donor signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(endothelium, features = "Donor_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#hlhs
+```{r}
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zHLHS <- c(hlhssig)
+pops<-list(zHLHS)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$HLHS_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "HLHS_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./HLHS signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(endothelium, features = "HLHS_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./HLHS signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(endothelium, features = "HLHS_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#nf
+```{r}
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zNF <- c(nfsig)
+pops<-list(zNF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$NF_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "NF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./NF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endothelium, features = "NF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./NF signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(endothelium, features = "NF_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#syshf
+```{r}
+
+DefaultAssay(endothelium) <- "SCT"
+expdata <- GetAssayData(endothelium)
+zSysHF <- c(syshfsig)
+pops<-list(zSysHF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+endothelium@meta.data$SysHF_z<-z_scores[1,]
+
+DotPlot(object = endothelium, features = "SysHF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./SysHF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(endothelium, features = "SysHF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./SysHF signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(endothelium, features = "SysHF_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#hlhs signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_hlhs.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways hlhs signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#pdf
+```{r}
+p <- ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+
+ggsave(
+  filename = "./wikipathways hlhs signature.pdf",
+  plot = p,
+  device = cairo_pdf,
+  width = 15,
+  height = 15,
+  units = "cm"
+)
+```
+
+#nf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_nf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways nf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+
+#syshf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_syshf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways syshf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#bar plot
+```{r}
+png(filename="./hlhs disease endothelium stacked barplot.png", width=40, height=20, units="cm", res=300)
+ggplot(endothelium@meta.data, aes(x = disease, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
