@@ -1,0 +1,1858 @@
+
+```{r}
+library(dplyr)
+library(stringr)
+library(viridis)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+library(ggpubr)
+library(pheatmap)
+library(Matrix)
+library(RColorBrewer)
+library(scales)
+library(data.table)
+library(stats)
+library(tibble)
+library(tidyr)
+library(DESeq2)
+library(SingleCellExperiment)
+library(Matrix.utils)
+library(EnhancedVolcano)
+library(enrichR)
+library(tidyverse)
+```
+
+#working directory
+```{r}
+setwd("E:/HLHS/2024 final version/13 fibroblast further analysis and mapping/1 fibroblast further analysis/")
+```
+
+```{r}
+fibroblast <- readRDS("D:/HLHS/2024 final version/5 hlhs cleaning/3 fibroblast/hlhs_subset_cleaned_annotated.rds")
+```
+
+```{r}
+DimPlot(fibroblast, reduction = "umap", group.by = "annotation")
+```
+
+
+```{r}
+DefaultAssay(fibroblast) <- 'SCT'
+Idents(fibroblast) <- "annotation"
+rna.rnamarkers <- FindAllMarkers(fibroblast, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./fibroblast marker list.csv", quote = FALSE)
+```
+
+
+#z scores of marker list genes
+```{r}
+#fb0
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM0 <- c('SCN7A', 'APOD', 'ACSM3', 'KCNMB2', 'SMOC2')
+pops<-list(zCM0)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM0_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM0_z", group.by = "annotation")
+```
+
+```{r}
+#fb1
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM1 <- c('KAZN', 'MT2A', 'NAMPT', 'GRID2', 'THBS1')
+pops<-list(zCM1)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM1_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM1_z", group.by = "annotation")
+```
+
+```{r}
+#fb2
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM2 <- c('POSTN', 'FGF14', 'NRXN3', 'KALRN', 'GPC6')
+pops<-list(zCM2)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM2_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM2_z", group.by = "annotation")
+```
+
+
+```{r}
+#fb3
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM3 <- c('PDZRN4', 'PCOLCE2', 'FBN1', 'SHISA6', 'GSN')
+pops<-list(zCM3)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM3_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM3_z", group.by = "annotation")
+```
+
+```{r}
+#fb4
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM4 <- c('SERPINE1', 'TNC', 'FN1', 'THBS1', 'NFATC2')
+pops<-list(zCM4)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM4_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM4_z", group.by = "annotation")
+```
+
+```{r}
+#fb5
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM5 <- c('SGIP1', 'NOX4', 'PDE3B', 'ADGRL3')
+pops<-list(zCM5)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM5_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM5_z", group.by = "annotation")
+```
+
+```{r}
+#fb6
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM6 <- c('CNTNAP2', 'KAZN', 'LSAMP', 'ADH1B', 'ABCA9')
+pops<-list(zCM6)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM6_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM6_z", group.by = "annotation")
+```
+
+```{r}
+#fb7
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM7 <- c('SMOC2', 'AFF3', 'ACSM3', 'SCN7A', 'TLL2')
+pops<-list(zCM7)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM7_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM7_z", group.by = "annotation")
+```
+
+```{r}
+#fb8
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM8 <- c('HS6ST2', 'AFF3', 'IL1RAPL1', 'TLL2', 'ACSM3')
+pops<-list(zCM8)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM8_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM8_z", group.by = "annotation")
+```
+
+```{r}
+#fb9
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM9 <- c('GPC5', 'KAZN', 'EFNA5', 'DCLK1', 'MAN1A1')
+pops<-list(zCM9)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM9_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM9_z", group.by = "annotation")
+```
+
+```{r}
+png(filename = "./fibroblast subcluster z dot plot.png", width = 25, height = 20, units = "cm", res = 300)
+DotPlot(object = fibroblast, features = c("CM0_z", "CM1_z", "CM2_z", "CM3_z", 'CM4_z', 'CM5_z', 'CM6_z', 'CM7_z', 'CM8_z', 'CM9_z'), group.by = "annotation")
+dev.off()
+```
+
+#fibroblast dimplot
+```{r}
+png(filename = "./hlhs fibroblast.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(fibroblast, reduction = 'umap', group.by = 'annotation', label.size = 7, label = FALSE, pt.size = 2)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+#fibroblast dimplot split by condition
+```{r}
+png(filename = "./hlhs fibroblast split.png", width = 90, height = 20, units = "cm", res = 300)
+DimPlot(fibroblast, reduction = 'umap', group.by = 'annotation',label.size = 7, label = FALSE, split.by = "condition", pt.size = 4)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+
+#bar plot
+```{r}
+png(filename="./hlhs fibroblast stacked barplot.png", width=40, height=20, units="cm", res=300)
+ggplot(fibroblast@meta.data, aes(x = condition, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+#heatmap on single cell level of top 10 upregulated and downregulated genes 
+
+```{r}
+donor_hlhs<-read.table("E:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/fibroblast/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("E:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/fibroblast/syshf_nf_intersection_censored.tsv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(donorsig, hlhssig)
+
+#average across cell per condition
+
+Idents(fibroblast) <- "condition"
+
+signatures_avg <- AverageExpression(fibroblast, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average donor hlhs heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(nfsig, syshfsig)
+
+
+#average across cell per condition
+
+Idents(fibroblast) <- "condition"
+
+signatures_avg <- AverageExpression(fibroblast, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average nf syshf heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+#zscore of signature genes on split umap
+
+```{r}
+donor_hlhs<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/fibroblast/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/fibroblast/syshf_nf_intersection_censored.tsv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+#donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+#hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+#syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+#nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- as.vector(nfsig$X)
+```
+
+#donor
+```{r}
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zDonor <- c(donorsig)
+pops<-list(zDonor)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$Donor_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "Donor_z", group.by = "condition")
+```
+
+```{r}
+fun <- function(x) {
+  if (x == "Donor") {"Donor"} 
+  else if (x == "NF") {"HLHS"}
+  else if (x == "SysHF") {"HLHS"}
+}
+
+fibroblast$disease <- mapply(fun, fibroblast$condition)
+
+DimPlot(fibroblast, split.by = "disease", group.by = "annotation")
+```
+
+```{r}
+png(filename = "./donor signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "Donor_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./donor signature no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "Donor_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#hlhs
+```{r}
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zHLHS <- c(hlhssig)
+pops<-list(zHLHS)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$HLHS_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "HLHS_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./HLHS signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "HLHS_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./HLHS signature no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "HLHS_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#nf
+```{r}
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zNF <- c(nfsig)
+pops<-list(zNF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$NF_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "NF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./NF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "NF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./NF signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "NF_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#syshf
+```{r}
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zSysHF <- c(syshfsig)
+pops<-list(zSysHF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$SysHF_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "SysHF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./SysHF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "SysHF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./SysHF signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "SysHF_z", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+rna.markers <- read.csv(file ="./fibroblast marker list.csv")
+```
+
+```{r}
+#wikipathways from enrichr website p val < 0.05 log fc > 0.25
+rna.markers <- subset(rna.markers, rna.markers$p_val_adj < 0.05)
+rna.markers <- subset(rna.markers, rna.markers$avg_log2FC > 0.25)
+write.csv(rna.markers, file ="./fibroblast marker list 2.csv", quote = FALSE)
+```
+
+#hlhs signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_hlhs.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways hlhs signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#pdf
+```{r}
+p <- ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+
+ggsave(
+  filename = "./wikipathways hlhs signature.pdf",
+  plot = p,
+  device = cairo_pdf,
+  width = 15,
+  height = 15,
+  units = "cm"
+)
+```
+
+#nf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_nf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways nf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#pdf
+```{r}
+p <- ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+
+ggsave(
+  filename = "./wikipathways nf signature.pdf",
+  plot = p,
+  device = cairo_pdf,
+  width = 15,
+  height = 15,
+  units = "cm"
+)
+```
+
+#syshf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_syshf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways syshf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#pdf
+```{r}
+p <- ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+
+ggsave(
+  filename = "./wikipathways syshf signature.pdf",
+  plot = p,
+  device = cairo_pdf,
+  width = 15,
+  height = 15,
+  units = "cm"
+)
+```
+
+#bar plot
+```{r}
+png(filename="./hlhs disease fibroblast stacked barplot.png", width=40, height=20, units="cm", res=300)
+ggplot(fibroblast@meta.data, aes(x = disease, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+```{r}
+VlnPlot(fibroblast, features = "FAP", group.by = "sample")
+```
+
+#average expression by sample
+```{r}
+average<- AverageExpression(fibroblast, group.by = c('sample'))$SCT
+average <- as.data.frame(average)
+
+write.csv(average, "fibroblast_average_sct.csv")
+```
+
+```{r}
+png(filename = "./POSTN expression.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "POSTN", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+
+png(filename = "./FAP expression.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "FAP", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+
+png(filename = "./RUNX1 expression.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "RUNX1", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+
+png(filename = "./SMAD3 expression.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(fibroblast, features = "SMAD3", reduction = "umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish)&
+  theme(legend.position = "right")
+dev.off()
+```
+
+
+#new annotations to isolate postn fibroblasts
+```{r}
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.1", label = TRUE)
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.2", label = TRUE)
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.3", label = TRUE)
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.4", label = TRUE)
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.5", label = TRUE)
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.6", label = TRUE)
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.7", label = TRUE)
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.8", label = TRUE)
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.9", label = TRUE)
+```
+
+```{r}
+VlnPlot(fibroblast, features = "POSTN", group.by = "SCT_snn_res.0.2")
+VlnPlot(fibroblast, features = "POSTN", group.by = "SCT_snn_res.0.4")
+FeaturePlot(fibroblast, features = "POSTN")
+```
+
+```{r}
+DefaultAssay(fibroblast) <- 'SCT'
+Idents(fibroblast) <- "SCT_snn_res.0.4"
+rna.rnamarkers <- FindAllMarkers(fibroblast, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./fibroblast marker list 04res.csv", quote = FALSE)
+```
+
+#z-scores of first 5 protein coding genes in marker list by avg_lof2fc
+```{r}
+#fb0
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM0 <- c('SCN7A', 'ACSM3', 'KCNMB2', 'IL1RAPL1', 'RBFOX1')
+pops<-list(zCM0)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM0_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM0_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb1
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM1 <- c('MT2A', 'THBS1', 'NFATC2', 'NAMPT', 'GFPT2')
+pops<-list(zCM1)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM1_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM1_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb2
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM2 <- c('KAZN', 'PDE10A', 'MGST1', 'TGFBR3', 'CATSPERB')
+pops<-list(zCM2)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM2_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM2_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb3
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM3 <- c('PDZRN4', 'PCOLCE2', 'FBN1', 'SHISA6', 'GSN')
+pops<-list(zCM3)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM3_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM3_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb4
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM4 <- c('GPC6', 'ADAMTSL1', 'CASC15', 'ELN', 'ANK3')
+pops<-list(zCM4)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM4_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM4_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb5
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM5 <- c('POSTN', 'NRXN3', 'FGF14', 'FAM155A', 'THBS4')
+pops<-list(zCM5)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM5_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM5_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb6
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM6 <- c('APOD', 'SMOC2', 'AFF3', 'THBS4', 'DYNC1I1')
+pops<-list(zCM6)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM6_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM6_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb7
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM7 <- c('ACSM3', 'SGIP1', 'PLXDC2', 'MAMDC2', 'NOX4')
+pops<-list(zCM7)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM7_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM7_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb8
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM8 <- c('LRRTM4', 'SCN7A', 'TLL2', 'KCNMB2', 'SMOC2')
+pops<-list(zCM8)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM8_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM8_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb9
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM9 <- c('SERPINE1', 'NFATC2', 'EMP1', 'FN1', 'THBS1')
+pops<-list(zCM9)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM9_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM9_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb10
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM10 <- c('CNTNAP2', 'KAZN', 'LSAMP', 'ADH1B', 'C7')
+pops<-list(zCM10)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM10_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM10_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb11
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM11 <- c('TNC', 'FN1', 'SERPINE1', 'THBS1', 'PKNOX2')
+pops<-list(zCM11)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM11_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM11_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb12
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM12 <- c('GRID2', 'KAZN', 'ATP1B3', 'NAMPT', 'ELL2')
+pops<-list(zCM12)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM12_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM12_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb13
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM13 <- c('KCND2', 'MT2A', 'SVEP1', 'OSMR', 'NAMPT')
+pops<-list(zCM13)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM13_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM13_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb14
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM14 <- c('RARRES1', 'ADH1B', 'C7', 'MARCH3', 'LSAMP')
+pops<-list(zCM14)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM14_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM14_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb15
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM15 <- c('HS6ST2', 'AFF3', 'IL1RAPL1', 'TLL2', 'ACSM3')
+pops<-list(zCM15)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM15_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM15_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb16
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM16 <- c('GPC5', 'KAZN', 'EFNA5', 'DCLK1', 'MAN1A1')
+pops<-list(zCM16)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM16_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM16_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb17
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM17 <- c('ZNF804B', 'PLPP1', 'PLA2G5', 'PITPNC1', 'PDE3A')
+pops<-list(zCM17)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM17_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM17_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb18
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM18 <- c('IFI44L', 'DDX58', 'MX1', 'HERC6', 'MX2')
+pops<-list(zCM18)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM18_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM18_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+#fb19
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM19 <- c('COL25A1', 'IL1RAPL1', 'CLMP', 'PDZD2', 'ADGRB3')
+pops<-list(zCM19)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM19_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM19_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+png(filename = "./fibroblast subcluster z dot plot res04.png", width = 25, height = 20, units = "cm", res = 300)
+DotPlot(object = fibroblast, features = c("CM0_z", "CM1_z", "CM2_z", "CM3_z", 'CM4_z', 'CM5_z', 'CM6_z', 'CM7_z', 'CM8_z', 'CM9_z', "CM10_z", "CM11_z", "CM12_z", "CM13_z", 'CM14_z', 'CM15_z', 'CM16_z', 'CM17_z', 'CM18_z', 'CM19_z'), group.by = "SCT_snn_res.0.4")
+dev.off()
+```
+
+```{r}
+DimPlot(fibroblast, group.by = "SCT_snn_res.0.4", split.by = "condition", label = TRUE, pt.size = 1)
+```
+
+#manually selecting activated fibroblasts
+```{r}
+#act
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zact <- c('POSTN', 'THBS4')
+pops<-list(zact)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$act_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "act_z", group.by = "SCT_snn_res.0.4")
+```
+
+```{r}
+FeaturePlot(fibroblast, features = 'POSTN')
+FeaturePlot(fibroblast, features = 'FAP')
+FeaturePlot(fibroblast, features = 'FN1')
+FeaturePlot(fibroblast, features = 'THBS4')
+FeaturePlot(fibroblast, features = 'MEOX1')
+FeaturePlot(fibroblast, features = 'CM5_z')
+FeaturePlot(fibroblast, features = 'act_z')
+
+VlnPlot(fibroblast, features = "POSTN", group.by = "sample")
+```
+
+```{r}
+#fibroblast$postn <- GetAssayData(fibroblast[["SCT"]], slot = "data")["POSTN", ]
+
+#FeaturePlot(fibroblast, features = "postn")
+#FeaturePlot(fibroblast, features = "POSTN")
+
+#fibroblast$manual <- ifelse(fibroblast$postn >= 1, "activated", fibroblast$annotation)
+fibroblast$manual <- fibroblast$annotation
+fibroblast$manual <- as.character(fibroblast$manual)
+fibroblast$manual[fibroblast$act_z >= 1.5] <- "activated"
+```
+
+```{r}
+DimPlot(fibroblast, group.by = "annotation")
+DimPlot(fibroblast, group.by = "manual")
+DimPlot(fibroblast, group.by = "manual", split.by = "manual")
+```
+
+```{r}
+ggplot(fibroblast@meta.data, aes(x = sample, fill = manual)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+```
+
+
+
+```{r}
+ggplot(fibroblast@meta.data, aes(x = sample, fill = SCT_snn_res.0.4)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue', 'green', 'yellow', 'black', 'grey', 'turquoise'))
+```
+
+
+```{r}
+VlnPlot(fibroblast, features = "POSTN", group.by = "manual")
+VlnPlot(fibroblast, features = "FAP", group.by = "manual")
+```
+
+```{r}
+fibroblast$annotation <- fibroblast$manual
+```
+
+```{r}
+saveRDS(fibroblast, file = "./fibroblast_manual.rds")
+```
+
+```{r}
+
+```
+
+
+```{r}
+DefaultAssay(fibroblast) <- 'SCT'
+Idents(fibroblast) <- "annotation"
+rna.rnamarkers <- FindAllMarkers(fibroblast, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./fibroblast marker list manual.csv", quote = FALSE)
+```
+
+```{r}
+fibroblast <- readRDS("./fibroblast_manual.rds")
+```
+
+```{r}
+DimPlot(fibroblast, group.by = "annotation")
+```
+
+
+```{r}
+fibroblast$annotation <- factor(x = fibroblast$annotation, levels = c('fb0', 'fb1', 'fb2', 'activated', 'fb3', 'fb4', 'fb5', 'fb6', 'fb7', 'fb8', 'fb9'))
+```
+
+```{r}
+DimPlot(fibroblast, group.by = "annotation")
+```
+
+#fibroblast dimplot
+```{r}
+png(filename = "./hlhs fibroblast manual.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(fibroblast, reduction = 'umap', group.by = 'annotation', label.size = 7, label = FALSE, pt.size = 2)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+#fibroblast dimplot split by condition
+```{r}
+png(filename = "./hlhs fibroblast split manual.png", width = 90, height = 20, units = "cm", res = 300)
+DimPlot(fibroblast, reduction = 'umap', group.by = 'annotation',label.size = 7, label = FALSE, split.by = "condition", pt.size = 4)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+
+#bar plot
+```{r}
+png(filename="./hlhs fibroblast stacked barplot manual.png", width=40, height=20, units="cm", res=300)
+ggplot(fibroblast@meta.data, aes(x = condition, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+```{r}
+fun <- function(x) {
+if (x == "Donor") {"Donor"}
+else if (x == "NF") {"HLHS"}
+else if (x == "SysHF") {"HLHS"}
+}
+fibroblast$disease <- mapply(fun, fibroblast$condition)
+```
+
+```{r}
+fibroblast$annotation <- factor(fibroblast$annotation, levels = c('fb0', 'fb1', 'fb2', 'activated', 'fb3', 'fb4', 'fb5', 'fb6', 'fb7', 'fb8', 'fb9'))
+```
+
+#bar plot
+```{r}
+png(filename="./hlhs fibroblast stacked barplot manual disease.png", width=40, height=20, units="cm", res=300)
+ggplot(fibroblast@meta.data, aes(x = disease, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+
+
+#z scores of marker list genes
+```{r}
+#fb0
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM0 <- c('SCN7A', 'APOD', 'ACSM3', 'KCNMB2', 'SMOC2')
+pops<-list(zCM0)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM0_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM0_z", group.by = "annotation")
+```
+
+```{r}
+#fb1
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM1 <- c('KAZN', 'MT2A', 'NAMPT', 'GRID2', 'THBS1')
+pops<-list(zCM1)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM1_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM1_z", group.by = "annotation")
+```
+
+```{r}
+#fb2
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM2 <- c('GPC6', 'ZNF804B', 'ADAMTSL1', 'NRXN3', 'FGF14')
+pops<-list(zCM2)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM2_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM2_z", group.by = "annotation")
+```
+
+```{r}
+#act
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCMA <- c('POSTN', 'THBS4', 'APOD', 'FGF14', 'AFF3')
+pops<-list(zCMA)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CMA_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CMA_z", group.by = "annotation")
+```
+
+```{r}
+#fb3
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM3 <- c('PDZRN4', 'PCOLCE2', 'FBN1', 'SHISA6', 'GSN')
+pops<-list(zCM3)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM3_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM3_z", group.by = "annotation")
+```
+
+```{r}
+#fb4
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM4 <- c('SERPINE1', 'TNC', 'FN1', 'THBS1', 'NFATC2')
+pops<-list(zCM4)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM4_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM4_z", group.by = "annotation")
+```
+
+```{r}
+#fb5
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM5 <- c('SGIP1', 'NOX4', 'PDE3B', 'ADGRL3')
+pops<-list(zCM5)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM5_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM5_z", group.by = "annotation")
+```
+
+```{r}
+#fb6
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM6 <- c('CNTNAP2', 'KAZN', 'LSAMP', 'ADH1B', 'ABCA9')
+pops<-list(zCM6)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM6_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM6_z", group.by = "annotation")
+```
+
+```{r}
+#fb7
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM7 <- c('SMOC2', 'AFF3', 'ACSM3', 'SCN7A', 'TLL2')
+pops<-list(zCM7)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM7_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM7_z", group.by = "annotation")
+```
+
+```{r}
+#fb8
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM8 <- c('HS6ST2', 'AFF3', 'IL1RAPL1', 'TLL2', 'ACSM3')
+pops<-list(zCM8)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM8_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM8_z", group.by = "annotation")
+```
+
+```{r}
+#fb9
+
+DefaultAssay(fibroblast) <- "SCT"
+expdata <- GetAssayData(fibroblast)
+zCM9 <- c('GPC5', 'KAZN', 'EFNA5', 'DCLK1', 'MAN1A1')
+pops<-list(zCM9)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+fibroblast@meta.data$CM9_z<-z_scores[1,]
+
+DotPlot(object = fibroblast, features = "CM9_z", group.by = "annotation")
+```
+
+```{r}
+png(filename = "./fibroblast subcluster z dot plot manual.png", width = 25, height = 20, units = "cm", res = 300)
+DotPlot(object = fibroblast, features = c("CM0_z", "CM1_z", "CM2_z", "CMA_z", "CM3_z", 'CM4_z', 'CM5_z', 'CM6_z', 'CM7_z', 'CM8_z', 'CM9_z'), group.by = "annotation")
+dev.off()
+```
+
+
+
