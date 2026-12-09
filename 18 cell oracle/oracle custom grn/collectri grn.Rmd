@@ -1,0 +1,91 @@
+
+```{r}
+library(Seurat)
+library(dorothea)
+library(decoupleR)
+library(ggplot2)
+library(dplyr)
+library(tibble)
+library(tidyr)
+library(patchwork)
+library(pheatmap)
+library(tidyverse)
+```
+
+#working directory
+```{r}
+setwd("D:/HLHS/2024 final version/oracle custom grn/")
+```
+
+
+#using CollecTRI, a improved DoRothEA
+```{r}
+net <- get_collectri(organism='human', split_complexes=FALSE)
+net
+```
+
+#removing -1
+```{r}
+tftarget <- subset(net, net$mor == 1)
+```
+
+```{r}
+check <- subset(net, net$mor == -1)
+```
+
+```{r}
+rm(check)
+gc()
+```
+
+```{r}
+tftarget <- tftarget[,1:2]
+colnames(tftarget)[1] <- "TF"
+colnames(tftarget)[2] <- "Target_genes"
+```
+
+```{r}
+write.csv(tftarget, file = "./collectri_tf_target.csv", row.names = FALSE)
+```
+
+```{r}
+collectri_grn <- tftarget %>%
+  mutate(value = 1) %>%
+  pivot_wider(names_from = TF, values_from = value, values_fill = list(value = 0))
+```
+
+```{r}
+collectri_grn <- collectri_grn %>%
+  rename(gene_short_name = Target_genes)
+```
+
+```{r}
+collectri_grn$peak_id <- paste0("peak_", seq_len(nrow(collectri_grn)))
+collectri_grn_peakid <- collectri_grn[, c("peak_id", setdiff(names(collectri_grn), "peak_id"))]
+
+```
+
+```{r}
+write.csv(collectri_grn_peakid, file = "./collectri_grn.csv", row.names = FALSE)
+```
+
+```{r}
+tftargetlist <- aggregate(Target_genes ~ TF, tftarget, function(x) paste (x, collapse = ","))
+```
+
+
+```{r}
+write.csv(tftargetlist, file = "./collectri.csv", row.names = FALSE)
+```
+
+
+
+
+
+
+
+
+
+
+
+
