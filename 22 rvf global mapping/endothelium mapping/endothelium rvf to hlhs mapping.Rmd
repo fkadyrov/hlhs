@@ -1,0 +1,390 @@
+
+```{r}
+library(dplyr)
+library(stringr)
+library(viridis)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+library(ggpubr)
+library(pheatmap)
+library(Matrix)
+library(RColorBrewer)
+library(scales)
+library(data.table)
+library(stats)
+library(tibble)
+library(tidyr)
+library(biomaRt)
+```
+
+
+```{r}
+setwd("D:/HLHS/2024 final version/26 rvf global mapping/endothelium mapping")
+```
+
+```{r}
+hlhs <- readRDS("D:/HLHS/2024 final version/5 hlhs cleaning/4 endothelium/hlhs_subset_cleaned_annotated.rds")
+DimPlot(hlhs, reduction = "umap", label = TRUE, group.by = "annotation")
+```
+
+```{r}
+hlhs <- RunSPCA(hlhs, assay = 'SCT', graph = 'SCT_snn')
+DimPlot(hlhs, reduction = "umap", label = TRUE, group.by = "annotation")
+```
+
+```{r}
+rvf <- readRDS("D:/HLHS/2024 final version/24 rvf cleaning/1 endothelium/rvf_subset_cleaned_annotated.rds")
+DimPlot(rvf, reduction = "umap", label = TRUE, group.by = "annotation", split.by = "condition")
+```
+
+
+
+
+```{r}
+anchors <- FindTransferAnchors(
+  reference = hlhs,
+  query = rvf,
+  normalization.method = "SCT",
+  reference.reduction = "spca",
+  reference.assay = "SCT",
+  dims = 1:40
+)
+```
+
+
+
+
+```{r}
+rvf <- MapQuery(
+  anchorset = anchors,
+  query = rvf,
+  reference = hlhs,
+  refdata = list(
+    celltype = "annotation"
+  ),
+  reference.reduction = "spca",
+  reduction.model = "umap"
+)
+```
+
+```{r}
+DimPlot(rvf, reduction = "ref.umap", group.by = "predicted.celltype")
+```
+
+```{r}
+saveRDS(rvf, "./rvf_hlhs_mapped.rds")
+```
+
+```{r}
+rvf <- readRDS("./rvf_hlhs_mapped.rds")
+DimPlot(rvf, reduction = "ref.umap", group.by = 'predicted.celltype', split.by = "condition", label = TRUE)
+```
+
+```{r}
+Idents(rvf) <- "predicted.celltype"
+rvf.averageexpression <- AverageExpression(rvf, features = c('capillary1', 'vein', 'artery1', 'artery2', 'capillary2', 'capillary3', 'capillary4'), assays = "prediction.score.celltype")
+
+rvf.averageexpression <- as.matrix(rvf.averageexpression)
+mapping_scores <- rvf.averageexpression[[1]]
+
+list <- c('capillary1', 'vein', 'artery1', 'artery2', 'capillary2', 'capillary3', 'capillary4')
+
+png(filename="./mapping scores rvf hlhs heatmap.png", width = 30, height = 30, units ="cm", res =300)
+pheatmap(mapping_scores[,list], color=colorRampPalette(c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"))(50), scale="none", cellheight = 30, cellwidth = 30, cexCol=0.5, cluster_rows=FALSE, fontsize_row=25, fontsize_col=25, cluster_cols = FALSE, legend = TRUE, fontsize = 20)
+dev.off()
+```
+
+
+
+
+#mapping scores with query identities 
+
+```{r}
+Idents(rvf) <- "annotation"
+rvf.averageexpression <- AverageExpression(rvf, features = c('capillary1', 'vein', 'artery1', 'artery2', 'capillary2', 'capillary3', 'capillary4'), assays = "prediction.score.celltype")
+
+rvf.averageexpression <- as.matrix(rvf.averageexpression)
+
+mapping_scores <- rvf.averageexpression[[1]]
+
+
+
+list <- c('cap', 'artery', 'vein')
+
+png(filename="./mapping scores rvf hlhs query heatmap.png", width = 30, height = 30, units ="cm", res =300)
+pheatmap(mapping_scores[,list], color=colorRampPalette(c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"))(50), scale="none", cellheight = 30, cellwidth = 30, cexCol=0.5, cluster_rows=FALSE, fontsize_row=25, fontsize_col=25, cluster_cols = FALSE, legend = TRUE, fontsize = 20)
+dev.off()
+```
+
+
+
+
+```{r}
+rvf$condition <- factor(x = rvf$condition, levels = c('NF', 'pRV', 'RVF'))
+```
+
+```{r}
+rvf$predicted.celltype <- factor(x = rvf$predicted.celltype, levels = c('capillary1', 'vein', 'artery1', 'artery2', 'capillary2', 'capillary3', 'capillary4'))
+```
+
+```{r}
+png(filename="./rvf_hlhs_mapped_dimplot.png", width=25, height=20, units="cm", res=600)
+DimPlot(rvf, reduction = "ref.umap", label = FALSE, group.by = "predicted.celltype", pt.size = 2) + coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+```{r}
+png(filename="./rvf_hlhs_mapped_dimplot_condition.png", width=60, height=20, units="cm", res=600)
+DimPlot(rvf, reduction = "ref.umap", label = FALSE, group.by = "predicted.celltype", pt.size = 4, split.by = "condition") + coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+```{r}
+png(filename="./rvf_hlhs_mapped_barplot.png", width=40, height=20, units="cm", res=600)
+ggplot(rvf@meta.data, aes(x = condition, fill = predicted.celltype)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+
+#markerlist
+```{r}
+DefaultAssay(rvf) <- 'RNA'
+Idents(rvf) <- "predicted.celltype"
+rna.markers <- FindAllMarkers(rvf, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.markers, file ="./rvf_markerlist_predictedcelltype.csv", quote = FALSE)
+```
+
+```{r}
+donor_hlhs<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endothelium/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/endothelium/syshf_nf_intersection_censored.tsv")
+```
+
+
+```{r}
+VlnPlot(hlhs, features = "DACH1", group.by = "condition")
+VlnPlot(rvf, features = "DACH1", group.by = "condition")
+
+VlnPlot(hlhs, features = "CREB5", group.by = "condition")
+VlnPlot(rvf, features = "CREB5", group.by = "condition")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+#donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+#hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+#syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+#nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+#nf hlhs
+```{r}
+
+DefaultAssay(hlhs) <- "RNA"
+expdata <- GetAssayData(hlhs)
+zNF <- c(nfsig)
+pops<-list(zNF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+hlhs@meta.data$NF_z<-z_scores[1,]
+
+DotPlot(object = hlhs, features = "NF_z", group.by = "condition")
+```
+
+#nf rvf
+```{r}
+
+DefaultAssay(rvf) <- "RNA"
+expdata <- GetAssayData(rvf)
+zNF <- c(nfsig)
+pops<-list(zNF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+rvf@meta.data$NF_z<-z_scores[1,]
+
+DotPlot(object = rvf, features = "NF_z", group.by = "condition")
+```
+
+#syshf hlhs
+```{r}
+DefaultAssay(hlhs) <- "RNA"
+expdata <- GetAssayData(hlhs)
+zHF <- c(syshfsig)
+pops<-list(zHF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+hlhs@meta.data$HF_z<-z_scores[1,]
+
+DotPlot(object = hlhs, features = "HF_z", group.by = "condition")
+```
+
+#syshf rvf
+```{r}
+DefaultAssay(rvf) <- "RNA"
+expdata <- GetAssayData(rvf)
+zHF <- c(syshfsig)
+pops<-list(zHF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+rvf@meta.data$HF_z<-z_scores[1,]
+
+DotPlot(object = rvf, features = "HF_z", group.by = "condition")
+```
+
+#hlhs rvf
+```{r}
+DefaultAssay(rvf) <- "RNA"
+expdata <- GetAssayData(rvf)
+zHLHS <- c(hlhssig)
+pops<-list(zHLHS)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+rvf@meta.data$HLHS_z<-z_scores[1,]
+
+DotPlot(object = rvf, features = "HLHS_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./endothelium hlhs signatures on rvf data.png", width = 15, height = 10, units = "cm", res = 300)
+DotPlot(object = rvf, features = c('NF_z', 'HF_z', 'HLHS_z'), group.by = "condition")+ theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
+dev.off()
+```
+
+```{r}
+png(filename = "./NF rvf signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(rvf, features = "NF_z", reduction = "ref.umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./NF rvf signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(rvf, features = "NF_z", reduction = "ref.umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./SysHF rvf signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(rvf, features = "HF_z", reduction = "ref.umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./SysHF rvf signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(rvf, features = "HF_z", reduction = "ref.umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./HLHS rvf signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(rvf, features = "HLHS_z", reduction = "ref.umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+png(filename = "./HLHS rvf signature z no split.png", width = 22, height = 20, units = "cm", res = 300)
+FeaturePlot(rvf, features = "HLHS_z", reduction = "ref.umap", pt.size = 1.5)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(-1.1,1.1))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#average expression by sample
+```{r}
+average<- AverageExpression(rvf, group.by = c('sample'))$SCT
+average <- as.data.frame(average)
+
+write.csv(average, "endothelium_average_sct_rvf.csv")
+```
