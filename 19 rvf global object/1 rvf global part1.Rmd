@@ -1,0 +1,261 @@
+```{r}
+library(Seurat)
+library(patchwork)
+library(SeuratDisk)
+```
+
+```{r}
+setwd("D:/HLHS/2024 final version/23 rvf global object")
+```
+
+
+# Load the dataset and create a Seurat Object
+```{r}
+h1691.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1691/RV_1691_seurat.h5")
+h1691 <- CreateSeuratObject(counts = h1691.data)
+h1691$sample <- "1691"
+h1691$condition <-"NF"
+
+h1561.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1561/RV_1561_seurat.h5")
+h1561 <- CreateSeuratObject(counts = h1561.data)
+h1561$sample <- "1561"
+h1561$condition <-"NF"
+
+h1467.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1467/RV_1467_seurat.h5")
+h1467 <- CreateSeuratObject(counts = h1467.data)
+h1467$sample <- "1467"
+h1467$condition <-"RVF"
+
+h1632.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1632/RV_1632_seurat.h5")
+h1632 <- CreateSeuratObject(counts = h1632.data)
+h1632$sample <- "1632"
+h1632$condition <-"RVF"
+
+h1618.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1618/RV_1618_seurat.h5")
+h1618 <- CreateSeuratObject(counts = h1618.data)
+h1618$sample <- "1618"
+h1618$condition <-"pRV"
+
+h1692.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1692/RV_1692_seurat.h5")
+h1692 <- CreateSeuratObject(counts = h1692.data)
+h1692$sample <- "1692"
+h1692$condition <-"pRV"
+
+h1343.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1343/RV_1343_seurat.h5")
+h1343 <- CreateSeuratObject(counts = h1343.data)
+h1343$sample <- "1343"
+h1343$condition <-"RVF"
+
+h1567.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1567/RV_1567_seurat.h5")
+h1567 <- CreateSeuratObject(counts = h1567.data)
+h1567$sample <- "1567"
+h1567$condition <-"pRV"
+
+h1697.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1697/RV_1697_seurat.h5")
+h1697 <- CreateSeuratObject(counts = h1697.data)
+h1697$sample <- "1697"
+h1697$condition <-"NF"
+
+h1681.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1681/RV_1681_seurat.h5")
+h1681 <- CreateSeuratObject(counts = h1681.data)
+h1681$sample <- "1681"
+h1681$condition <-"NF"
+
+h1392.data <- Read10X_h5("D:/HLHS/upenn data/human_rv/1392/RV_1392_seurat.h5")
+h1392 <- CreateSeuratObject(counts = h1392.data)
+h1392$sample <- "1392"
+h1392$condition <-"pRV"
+```
+
+
+
+```{r}
+merged <- merge(h1691, y = c(h1561, h1467, h1632, h1618, h1692, h1343, h1567, h1697, h1681, h1392))
+```
+#garbage clear
+```{r}
+rm(h1691)
+rm(h1691.data)
+rm(h1561)
+rm(h1561.data)
+rm(h1467)
+rm(h1467.data)
+rm(h1632)
+rm(h1632.data)
+rm(h1618)
+rm(h1618.data)
+rm(h1692)
+rm(h1692.data)
+rm(h1343)
+rm(h1343.data)
+rm(h1567)
+rm(h1567.data)
+rm(h1697)
+rm(h1697.data)
+rm(h1681)
+rm(h1681.data)
+rm(h1392)
+rm(h1392.data)
+
+gc()
+```
+
+
+```{r}
+merged[["percent.mt"]] <- PercentageFeatureSet(merged, pattern = "^MT-")
+```
+
+```{r}
+merged
+```
+
+```{r}
+png(filename="./pre qc violin plot.png", width=18, height=10, units="cm", res=300)
+VlnPlot(merged, features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3, pt.size = 0)
+dev.off()
+```
+
+```{r}
+merged$sample <- factor(x = merged$sample, levels = c('1691', '1561', '1697', '1681', '1618', '1692', '1567', '1392', '1467', '1632', '1343'))
+```
+
+```{r}
+png(filename="./pre qc violin plot nFeature_RNA.png", width=25, height=10, units="cm", res=300)
+VlnPlot(merged, features = c("nFeature_RNA"), group.by = "sample", pt.size = 0)+ NoLegend()
+dev.off()
+```
+
+```{r}
+png(filename="./pre qc violin plot nCount_RNA.png", width=25, height=10, units="cm", res=300)
+VlnPlot(merged, features = c("nCount_RNA"), group.by = "sample", pt.size = 0)+ NoLegend()
+dev.off()
+```
+
+```{r}
+png(filename="./pre qc violin plot percent.mt.png", width=25, height=10, units="cm", res=300)
+VlnPlot(merged, features = c("percent.mt"), group.by = "sample", pt.size = 0)+ NoLegend()
+dev.off()
+```
+
+```{r}
+merged_filtered <- subset(merged, subset = nCount_RNA > 1000 & nCount_RNA < 10000 & percent.mt < 5)
+```
+
+```{r}
+merged_filtered
+```
+
+An object of class Seurat 
+36601 features across 89051 samples within 1 assay 
+Active assay: RNA (36601 features, 0 variable features)
+ 2 layers present: counts, data
+
+```{r}
+png(filename="./post qc violin plot.png", width = 18, height = 10, units = "cm", res = 300)
+VlnPlot(merged_filtered, features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3, pt.size = 0)
+dev.off()
+```
+
+```{r}
+png(filename="./post qc violin plot nFeature_RNA.png", width=25, height=10, units="cm", res=300)
+VlnPlot(merged_filtered, features = c("nFeature_RNA"), group.by = "sample", pt.size = 0)+ NoLegend()
+dev.off()
+```
+
+```{r}
+png(filename="./post qc violin plot nCount_RNA.png", width=25, height=10, units="cm", res=300)
+VlnPlot(merged_filtered, features = c("nCount_RNA"), group.by = "sample", pt.size = 0)+ NoLegend()
+dev.off()
+```
+
+```{r}
+png(filename="./post qc violin plot percent.mt.png", width=25, height=10, units="cm", res=300)
+VlnPlot(merged_filtered, features = c("percent.mt"), group.by = "sample", pt.size = 0)+ NoLegend()
+dev.off()
+```
+
+```{r}
+head(merged_filtered@meta.data)
+```
+
+```{r}
+head(merged_filtered@assays$RNA@counts)
+```
+
+
+```{r}
+expr_matrix <- as.matrix(merged_filtered@assays$RNA@counts)
+write.csv(expr_matrix, "./scrublet step/expression_matrix.csv", row.names = TRUE)
+```
+
+```{r}
+rm(expr_matrix)
+gc()
+```
+
+
+```{r}
+metadata <- merged_filtered@meta.data
+write.csv(metadata, "./scrublet step/metadata.csv", row.names = TRUE)
+```
+
+
+```{r}
+#### Load in doublet output
+scrub = read.csv('./scrublet step/scrublet-scores/all.csv',header=T,row.names=1)
+```
+
+```{r}
+merged_filtered@meta.data$scrublet_score = scrub$scrublet_score
+merged_filtered@meta.data$scrublet_cluster_score = scrub$scrublet_cluster_score
+merged_filtered@meta.data$bh_pval = scrub$bh_pval
+```
+
+```{r}
+merged_filtered$sample <- factor(x = merged_filtered$sample, levels = c('1691', '1561', '1697', '1681', '1618', '1692', '1567', '1392', '1467', '1632', '1343'))
+```
+
+
+```{r}
+png(filename="./scrublet sample violin plot.png", width = 25, height = 10, units = "cm", res = 300)
+VlnPlot(merged_filtered, group.by = "sample", features = "scrublet_score", pt.size = 0) + NoLegend()
+dev.off()
+```
+
+```{r}
+merged_filtered
+```
+
+```{r}
+merged_filtered2 <- subset(
+  x = merged_filtered,
+  subset = scrublet_score < 0.25
+)
+```
+
+```{r}
+merged_filtered2
+```
+
+```{r}
+VlnPlot(merged_filtered2, group.by = "sample", features = "scrublet_score", pt.size = 0) + NoLegend()
+```
+
+```{r}
+rm(merged)
+rm(merged_filtered)
+gc()
+```
+
+
+```{r}
+saveRDS(merged_filtered2, "./merged_postQC_doubletRemoval.rds")
+```
+
+
+
+
+
+
+
+
