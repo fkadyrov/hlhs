@@ -1,0 +1,332 @@
+
+```{r}
+library(Seurat)
+library(dorothea)
+library(decoupleR)
+library(ggplot2)
+library(dplyr)
+library(tibble)
+library(tidyr)
+library(patchwork)
+library(pheatmap)
+library(viridis)
+```
+
+#working directory
+```{r}
+setwd("D:/HLHS/2024 final version/28 collectri/fibroblast")
+```
+
+```{r}
+fibroblast <- readRDS("D:/HLHS/2024 final version/13 fibroblast further analysis and mapping/1 fibroblast further analysis/fibroblast_manual.rds")
+```
+
+```{r}
+DimPlot(fibroblast, reduction = "umap", group.by = "annotation", split.by = "condition")
+```
+
+#using CollecTRI, a improved DoRothEA
+```{r}
+net <- get_collectri(organism='human', split_complexes=FALSE)
+net
+```
+
+```{r}
+# Extract the normalized log-transformed counts
+# using SCT assay
+mat <- as.matrix(fibroblast@assays$SCT@data)
+
+# Run ulm
+acts <- run_ulm(mat=mat, net=net, .source='source', .target='target',
+                .mor='mor', minsize = 5)
+acts
+```
+
+#visualization
+```{r}
+# Extract ulm and store it in tfsulm in pbmc
+fibroblast[['tfsulm']] <- acts %>%
+  pivot_wider(id_cols = 'source', names_from = 'condition',
+              values_from = 'score') %>%
+  column_to_rownames('source') %>%
+  Seurat::CreateAssayObject(.)
+
+# Change assay
+DefaultAssay(object = fibroblast) <- "tfsulm"
+
+# Scale the data
+fibroblast <- ScaleData(fibroblast)
+fibroblast@assays$tfsulm@data <- fibroblast@assays$tfsulm@scale.data
+```
+
+```{r}
+Idents(fibroblast) <- "annotation"
+```
+
+
+```{r}
+p1 <- DimPlot(fibroblast, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(fibroblast, features = c("SMAD4")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('SMAD4 activity')
+DefaultAssay(object = fibroblast) <- "SCT"
+p3 <- FeaturePlot(fibroblast, features = c("SMAD4")) + ggtitle('SMAD4 expression')
+DefaultAssay(object = fibroblast) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./SMAD4 activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+p1 <- DimPlot(fibroblast, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(fibroblast, features = c("SMAD3")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('SMAD3 activity')
+DefaultAssay(object = fibroblast) <- "SCT"
+p3 <- FeaturePlot(fibroblast, features = c("SMAD3")) + ggtitle('SMAD3 expression')
+DefaultAssay(object = fibroblast) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./SMAD3 activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+p1 <- DimPlot(fibroblast, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(fibroblast, features = c("JUN")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('JUN activity')
+DefaultAssay(object = fibroblast) <- "SCT"
+p3 <- FeaturePlot(fibroblast, features = c("JUN")) + ggtitle('JUN expression')
+DefaultAssay(object = fibroblast) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./JUN activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+p1 <- DimPlot(fibroblast, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(fibroblast, features = c("GLI2")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('GLI2 activity')
+DefaultAssay(object = fibroblast) <- "SCT"
+p3 <- FeaturePlot(fibroblast, features = c("GLI2")) + ggtitle('GLI2 expression')
+DefaultAssay(object = fibroblast) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./GLI2 activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+p1 <- DimPlot(fibroblast, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(fibroblast, features = c("MYC")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('MYC activity')
+DefaultAssay(object = fibroblast) <- "SCT"
+p3 <- FeaturePlot(fibroblast, features = c("MYC")) + ggtitle('MYC expression')
+DefaultAssay(object = fibroblast) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./MYC activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+p1 <- DimPlot(fibroblast, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(fibroblast, features = c("FOS")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('FOS activity')
+DefaultAssay(object = fibroblast) <- "SCT"
+p3 <- FeaturePlot(fibroblast, features = c("FOS")) + ggtitle('FOS expression')
+DefaultAssay(object = fibroblast) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./FOS activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+p1 <- DimPlot(fibroblast, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(fibroblast, features = c("STAT3")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('STAT3 activity')
+DefaultAssay(object = fibroblast) <- "SCT"
+p3 <- FeaturePlot(fibroblast, features = c("STAT3")) + ggtitle('STAT3 expression')
+DefaultAssay(object = fibroblast) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./STAT3 activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+Idents(fibroblast) <- "annotation"
+```
+
+```{r}
+n_tfs <- 25
+# Extract activities from object as a long dataframe
+df <- t(as.matrix(fibroblast@assays$tfsulm@data)) %>%
+  as.data.frame() %>%
+  mutate(cluster = Idents(fibroblast)) %>%
+  pivot_longer(cols = -cluster, names_to = "source", values_to = "score") %>%
+  group_by(cluster, source) %>%
+  summarise(mean = mean(score))
+
+# Get top tfs with more variable means across clusters
+tfs <- df %>%
+  group_by(source) %>%
+  summarise(std = sd(mean)) %>%
+  arrange(-abs(std)) %>%
+  head(n_tfs) %>%
+  pull(source)
+
+# Subset long data frame to top tfs and transform to wide matrix
+top_acts_mat <- df %>%
+  filter(source %in% tfs) %>%
+  pivot_wider(id_cols = 'cluster', names_from = 'source',
+              values_from = 'mean') %>%
+  column_to_rownames('cluster') %>%
+  as.matrix()
+
+# Choose color palette
+palette_length = 100
+my_color = colorRampPalette(c("Darkblue", "white","red"))(palette_length)
+
+my_breaks <- c(seq(-3, 0, length.out=ceiling(palette_length/2) + 1),
+               seq(0.05, 3, length.out=floor(palette_length/2)))
+
+# Plot
+pheatmap(top_acts_mat, border_color = NA, color=my_color, breaks = my_breaks) 
+```
+
+```{r}
+Idents(fibroblast) <- "condition"
+```
+
+
+```{r}
+n_tfs <- 25
+# Extract activities from object as a long dataframe
+df <- t(as.matrix(fibroblast@assays$tfsulm@data)) %>%
+  as.data.frame() %>%
+  mutate(cluster = Idents(fibroblast)) %>%
+  pivot_longer(cols = -cluster, names_to = "source", values_to = "score") %>%
+  group_by(cluster, source) %>%
+  summarise(mean = mean(score))
+
+# Get top tfs with more variable means across clusters
+tfs <- df %>%
+  group_by(source) %>%
+  summarise(std = sd(mean)) %>%
+  arrange(-abs(std)) %>%
+  head(n_tfs) %>%
+  pull(source)
+
+# Subset long data frame to top tfs and transform to wide matrix
+top_acts_mat <- df %>%
+  filter(source %in% tfs) %>%
+  pivot_wider(id_cols = 'cluster', names_from = 'source',
+              values_from = 'mean') %>%
+  column_to_rownames('cluster') %>%
+  as.matrix()
+
+# Choose color palette
+palette_length = 100
+my_color = colorRampPalette(c("Darkblue", "white","red"))(palette_length)
+
+my_breaks <- c(seq(-3, 0, length.out=ceiling(palette_length/2) + 1),
+               seq(0.05, 3, length.out=floor(palette_length/2)))
+
+# Plot
+pheatmap(top_acts_mat, border_color = NA, color=my_color, breaks = my_breaks) 
+```
+
+```{r}
+fibroblast_tfsulm <- GetAssayData(fibroblast, assay = "tfsulm", slot = "data")
+```
+
+```{r}
+fibroblast_tfsulm <- as.data.frame(as.matrix(fibroblast_tfsulm))
+```
+
+```{r}
+write.csv(fibroblast_tfsulm, file = "fibroblast_tfsulm.csv", row.names = TRUE)
+```
+
+```{r}
+test <- read.csv("./fibroblast_tfsulm.csv", row.names = 1, check.names = FALSE)
+```
+
+#tfs predicted in nichenetr
+```{r}
+NF_tf <- c('MYC', 'STAT1', 'TP53', 'EPAS1', 'STAT3')
+
+NF_tf <- unique(NF_tf)
+```
+
+```{r}
+#plotting on heatmap
+
+#average across cell per condition
+
+Idents(fibroblast) <- "condition"
+
+signatures_avg <- AverageExpression(fibroblast, assays = "tfsulm",
+                                           features = NF_tf, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "tfsulm")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./tfs predicted NF heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= viridis(100))
+dev.off()
+```
+
+```{r}
+SysHF_tf <- c('STAT3', 'NFKB1', 'MYC', 'GLI2', 'JUN', 'FOS')
+
+SysHF_tf <- unique(SysHF_tf)
+```
+
+```{r}
+#plotting on heatmap
+
+#average across cell per condition
+
+Idents(fibroblast) <- "condition"
+
+signatures_avg <- AverageExpression(fibroblast, assays = "tfsulm",
+                                           features = SysHF_tf, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "tfsulm")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./tfs predicted SysHF heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= viridis(100))
+dev.off()
+```
+
+```{r}
+
+```
+
+
+
