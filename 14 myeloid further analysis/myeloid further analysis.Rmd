@@ -1,0 +1,813 @@
+
+```{r}
+library(dplyr)
+library(stringr)
+library(viridis)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+library(ggpubr)
+library(pheatmap)
+library(Matrix)
+library(RColorBrewer)
+library(scales)
+library(data.table)
+library(stats)
+library(tibble)
+library(tidyr)
+library(DESeq2)
+library(SingleCellExperiment)
+library(Matrix.utils)
+library(EnhancedVolcano)
+library(enrichR)
+library(tidyverse)
+```
+
+#working directory
+```{r}
+setwd("E:/HLHS/2024 final version/17 myeloid further analysis/")
+```
+
+```{r}
+myeloid <- readRDS("D:/HLHS/2024 final version/5 hlhs cleaning/5 myeloid/hlhs_subset_cleaned_annotated.rds")
+```
+
+```{r}
+DimPlot(myeloid, reduction = "umap", group.by = "annotation")
+```
+
+
+```{r}
+DefaultAssay(myeloid) <- 'SCT'
+Idents(myeloid) <- "annotation"
+rna.rnamarkers <- FindAllMarkers(myeloid, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./myeloid marker list.csv", quote = FALSE)
+```
+
+```{r}
+x <- table(myeloid@meta.data$annotation)
+x <- as.data.frame(x)
+x
+```
+
+
+```{r}
+myeloid$annotation <- factor(x = myeloid$annotation, levels = c('res1', 'hla1', 'res2', 'monocytes', 'cdc', 'nonclassical', 'res3', 'proliferating', 'res4', 'res5', 'hla2'))
+```
+
+```{r}
+DimPlot(myeloid, group.by = "annotation", split.by = 'condition', label = TRUE)
+FeaturePlot(myeloid, features = "LYVE1", split.by = 'condition')
+```
+
+
+#z scores of marker list genes
+```{r}
+#res1
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zres1 <- c('F13A1', 'NAV2', 'MAMDC', 'FGF13', 'LYVE1')
+pops<-list(zres1)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$res1_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "res1_z", group.by = "annotation")
+```
+
+```{r}
+#hla1
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zhla1 <- c('IGSF21', 'DIRC3', 'CD74', 'ADAM28')
+pops<-list(zhla1)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$hla1_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "hla1_z", group.by = "annotation")
+```
+
+```{r}
+#res2
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zres2 <- c('EMP1', 'THBS1', 'NAMPT', 'HMOX1', 'ANXA1')
+pops<-list(zres2)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$res2_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "res2_z", group.by = "annotation")
+```
+
+```{r}
+#monocytes
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zmonocytes <- c('VCAN', 'RIPOR2', 'FCN1')
+pops<-list(zmonocytes)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$monocytes_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "monocytes_z", group.by = "annotation")
+```
+
+```{r}
+#cdc
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zcdc <- c('AFF', 'HLA-DQA1', 'CD74', 'HLA-DPB1')
+pops<-list(zcdc)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$cdc_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "cdc_z", group.by = "annotation")
+```
+
+```{r}
+#nonclassical
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+znonclassical <- c('PAG1', 'LYN', 'LYST', 'LILRB2', 'ITGA4')
+pops<-list(znonclassical)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$nonclassical_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "nonclassical_z", group.by = "annotation")
+```
+
+```{r}
+#res3
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zres3 <- c('LSAMP', 'PTPRG', 'NAV2', 'LYVE1', 'F13A1')
+pops<-list(zres3)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$res3_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "res3_z", group.by = "annotation")
+```
+
+```{r}
+#proliferating
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zpro <- c('POLQ', 'MKI67', 'EZH2')
+pops<-list(zpro)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$pro_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "pro_z", group.by = "annotation")
+```
+
+```{r}
+#res4
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zres4 <- c('MAMDC2', 'SCN9A', 'F13A1')
+pops<-list(zres4)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$res4_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "res4_z", group.by = "annotation")
+```
+
+```{r}
+#res5
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zres5 <- c('IL2RA', 'F13A1', 'PLTP', 'EMP1', 'LYVE1')
+pops<-list(zres5)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$res5_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "res5_z", group.by = "annotation")
+```
+
+```{r}
+#hla2
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zhla2 <- c('PLCB1', 'CD74', 'HLA-DRB1')
+pops<-list(zhla2)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$hla2_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "hla2_z", group.by = "annotation")
+```
+
+```{r}
+png(filename = "./myeloid subcluster z dot plot.png", width = 25, height = 20, units = "cm", res = 300)
+DotPlot(object = myeloid, features = c("res1_z", "hla1_z", "res2_z", "monocytes_z", "cdc_z", "nonclassical_z", "res3_z", "pro_z", "res4_z", "res5_z", "hla2_z"), group.by = "annotation")
+dev.off()
+```
+
+#myeloid dimplot
+```{r}
+png(filename = "./hlhs myeloid.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(myeloid, reduction = 'umap', group.by = 'annotation', label.size = 7, label = FALSE, pt.size = 2)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+#myeloid dimplot split by condition
+```{r}
+png(filename = "./hlhs myeloid split.png", width = 90, height = 20, units = "cm", res = 300)
+DimPlot(myeloid, reduction = 'umap', group.by = 'annotation',label.size = 7, label = FALSE, split.by = "condition", pt.size = 3)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+
+#bar plot
+```{r}
+png(filename="./hlhs myeloid stacked barplot.png", width=40, height=20, units="cm", res=300)
+ggplot(myeloid@meta.data, aes(x = condition, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+#heatmap on single cell level of top 10 upregulated and downregulated genes 
+
+```{r}
+donor_hlhs<-read.table("E:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/myeloid/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("E:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/myeloid/syshf_nf_intersection_censored.tsv")
+```
+
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(donorsig, hlhssig)
+
+#average across cell per condition
+
+Idents(myeloid) <- "condition"
+
+signatures_avg <- AverageExpression(myeloid, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average donor hlhs heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+
+
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(nfsig, syshfsig)
+
+
+#average across cell per condition
+
+Idents(myeloid) <- "condition"
+
+signatures_avg <- AverageExpression(myeloid, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "NF", "SysHF")]
+
+png(filename="./signatures average nf syshf heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+#zscore of signature genes on split umap
+```{r}
+donor_hlhs<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/myeloid/donor_hlhs_intersection_censored.tsv")
+systolichf_nf<-read.table("D:/HLHS/2024 final version/7 hlhs sc dex/2 cardiomyocyte censoring/myeloid/syshf_nf_intersection_censored.tsv")
+```
+
+
+#disease heatmap
+```{r}
+
+#plotting on heatmap
+
+
+signatures <- c(donorsig, hlhssig)
+
+#average across cell per disease
+
+Idents(myeloid) <- "disease"
+
+signatures_avg <- AverageExpression(myeloid, assays = "SCT",
+                                           features = signatures, return.seurat = T)
+signatures_avg <- GetAssayData(signatures_avg, assay = "SCT")
+signatures_avg_1 <- signatures_avg[, c("Donor", "HLHS")]
+
+png(filename="./signatures disease average donor hlhs heatmap.png", width=20, height=20, units="cm", res=300)
+pheatmap(signatures_avg_1, scale = "row", cluster_rows = F, cluster_cols = F,
+         color= plasma(100))
+dev.off()
+```
+
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- donorsig[order(donorsig$avg_log2FC, decreasing = TRUE),]
+#donorsig <- head(donorsig, 10)
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- hlhssig[order(hlhssig$avg_log2FC),]
+#hlhssig <- head(hlhssig, 10)
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- syshfsig[order(syshfsig$avg_log2FC),]
+#syshfsig <- head(syshfsig, 10)
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- nfsig[order(nfsig$avg_log2FC, decreasing = TRUE),]
+#nfsig <- head(nfsig, 10)
+nfsig <- as.vector(nfsig$X)
+```
+#signatures
+
+```{r}
+donorsig <- donor_hlhs[donor_hlhs$avg_log2FC > 0,]
+donorsig <- as.vector(donorsig$X)
+
+hlhssig <- donor_hlhs[donor_hlhs$avg_log2FC < 0,]
+hlhssig <- as.vector(hlhssig$X)
+
+syshfsig <- systolichf_nf[systolichf_nf$avg_log2FC < 0,]
+syshfsig <- as.vector(syshfsig$X)
+
+nfsig <- systolichf_nf[systolichf_nf$avg_log2FC > 0,]
+nfsig <- as.vector(nfsig$X)
+```
+
+#donor
+```{r}
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zDonor <- c(donorsig)
+pops<-list(zDonor)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$Donor_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "Donor_z", group.by = "condition")
+```
+
+```{r}
+fun <- function(x) {
+  if (x == "Donor") {"Donor"} 
+  else if (x == "NF") {"HLHS"}
+  else if (x == "SysHF") {"HLHS"}
+}
+
+myeloid$disease <- mapply(fun, myeloid$condition)
+
+DimPlot(myeloid, split.by = "disease", group.by = "annotation")
+```
+
+```{r}
+png(filename = "./donor signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(myeloid, features = "Donor_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#hlhs
+```{r}
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zHLHS <- c(hlhssig)
+pops<-list(zHLHS)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$HLHS_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "HLHS_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./HLHS signature z.png", width = 50, height = 20, units = "cm", res = 300)
+FeaturePlot(myeloid, features = "HLHS_z", reduction = "umap", split.by = "disease", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#nf
+```{r}
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zNF <- c(nfsig)
+pops<-list(zNF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$NF_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "NF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./NF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(myeloid, features = "NF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+#syshf
+```{r}
+
+DefaultAssay(myeloid) <- "SCT"
+expdata <- GetAssayData(myeloid)
+zSysHF <- c(syshfsig)
+pops<-list(zSysHF)
+#Z-Scores
+z_scores<-NULL
+
+for (i in 1:length(pops)) {
+genes <- pops[[i]]
+zz <- which(tolower(rownames(expdata)) %in% tolower(genes))
+av <- numeric(ncol(expdata))
+
+geneExp <- as.matrix(expdata[zz, ])
+geneExp <- t(scale(t(geneExp)))
+geneExp[is.nan(geneExp)] <- 0
+z_scores <- rbind(z_scores,(av + colSums(geneExp) / length(zz)))
+}
+myeloid@meta.data$SysHF_z<-z_scores[1,]
+
+DotPlot(object = myeloid, features = "SysHF_z", group.by = "condition")
+```
+
+```{r}
+png(filename = "./SysHF signature z.png", width = 70, height = 20, units = "cm", res = 300)
+FeaturePlot(myeloid, features = "SysHF_z", reduction = "umap", split.by = "condition", pt.size = 3)& scale_color_gradientn(colors=c("#0D0887FF", "#7E03A8FF", "#CC4678FF", "#F89441FF", "#F0F921FF"), oob=scales::squish, limits=c(0,1.5))&
+  theme(legend.position = "right")
+dev.off()
+```
+
+```{r}
+rna.markers <- read.csv(file ="./myeloid marker list.csv")
+```
+
+```{r}
+#wikipathways from enrichr website p val < 0.05 log fc > 0.25
+rna.markers <- subset(rna.markers, rna.markers$p_val_adj < 0.05)
+rna.markers <- subset(rna.markers, rna.markers$avg_log2FC > 0.25)
+write.csv(rna.markers, file ="./myeloid marker list 2.csv", quote = FALSE)
+```
+
+
+#hlhs signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_hlhs.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways hlhs signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#pdf
+```{r}
+p <- ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+
+ggsave(
+  filename = "./wikipathways hlhs signature.pdf",
+  plot = p,
+  device = cairo_pdf,
+  width = 15,
+  height = 15,
+  units = "cm"
+)
+```
+
+#nf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_nf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways nf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+
+#syshf signature pathways
+```{r}
+
+p0 <- read.delim2("WikiPathway_2023_Human_table_syshf.txt")
+
+p0['condition']='p0'
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+p0 <- p0[p0$Adjusted.P.value < 0.05,]
+p0['Combined.Score'] <-as.numeric(p0$Combined.Score)
+p0 <- arrange(p0,desc(Combined.Score))
+
+p0<-head(p0, 10)
+
+p0['Overlap']<-sapply(p0$Overlap, function(x) eval(parse(text=x)))
+p0['Adjusted.P.value'] <-as.numeric(p0$Adjusted.P.value)
+
+terms <- p0$Term
+
+p0['terms']=terms
+
+
+png(filename="./wikipathways syshf signature.png", width=15, height=15, units="cm", res=600)
+ggplot(p0)+ geom_point(aes(x=Combined.Score,y=terms,color=Adjusted.P.value, size=Overlap))+
+  scale_color_gradientn(colors=c("red","lightgrey", "blue"), oob=scales::squish)  + 
+  scale_y_discrete(limits = rev(p0$terms), labels = function(y) str_wrap(y, width = 35))+
+  theme_bw()+
+  theme(aspect.ratio = 2)
+dev.off()
+```
+
+#disease barplot
+
+```{r}
+png(filename="./hlhs disease myeloid stacked barplot.png", width=40, height=20, units="cm", res=300)
+ggplot(myeloid@meta.data, aes(x = disease, fill = annotation)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+
+```
