@@ -1,0 +1,335 @@
+```{r}
+library(dplyr)
+library(Seurat)
+library(patchwork)
+library(SeuratDisk)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+library(ggsci)
+```
+
+
+#following is run on computing cluster
+```{r}
+setwd("/Farid/Farid/RVF") #syntax different
+
+
+library(dplyr)
+library(Seurat)
+library(patchwork)
+library(sctransform)
+library(ggplot2)
+library(harmony)
+
+sample <- readRDS("./merged_postQC_doubletRemoval.rds")
+
+DefaultAssay(sample) <- 'RNA'
+sample <- SCTransform(sample, vars.to.regress = c("percent.mt", "nCount_RNA"))
+
+sample <- RunPCA(sample, npcs=100, verbose=TRUE)
+sample <- RunHarmony(sample, c("sample"), reduction = "pca", reduction.save = "harmony", assay.use = "SCT")
+sample <- RunUMAP(sample, reduction = "harmony", dims = 1:80)
+sample <- FindNeighbors(sample, reduction = "harmony", dims = 1:80)
+sample <- FindClusters(sample, graph.name = "SCT_snn", algorithm = 3, resolution = c(0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9), verbose = TRUE)
+
+saveRDS(sample, "./RVF_normalized.rds")
+
+
+png(filename = "./rvf res 0_1.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(sample, reduction = 'umap', group.by = 'SCT_snn_res.0.1', label.size = 7, label=TRUE, pt.size = 1)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))
+dev.off()
+
+DefaultAssay(sample) <- 'SCT'
+Idents(sample) <- sample$SCT_snn_res.0.1
+rna.rnamarkers <- FindAllMarkers(sample, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./pre_DE_SCT_snn_res.0.1.csv", quote = FALSE)
+
+png(filename = "./rvf res 0_2.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(sample, reduction = 'umap', group.by = 'SCT_snn_res.0.2', label.size = 7, label=TRUE, pt.size = 1)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))
+dev.off()
+
+DefaultAssay(sample) <- 'SCT'
+Idents(sample) <- sample$SCT_snn_res.0.2
+rna.rnamarkers <- FindAllMarkers(sample, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./pre_DE_SCT_snn_res.0.2.csv", quote = FALSE)
+
+png(filename = "./rvf res 0_3.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(sample, reduction = 'umap', group.by = 'SCT_snn_res.0.3', label.size = 7, label=TRUE, pt.size = 1)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))
+dev.off()
+
+DefaultAssay(sample) <- 'SCT'
+Idents(sample) <- sample$SCT_snn_res.0.3
+rna.rnamarkers <- FindAllMarkers(sample, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./pre_DE_SCT_snn_res.0.3.csv", quote = FALSE)
+
+png(filename = "./rvf res 0_4.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(sample, reduction = 'umap', group.by = 'SCT_snn_res.0.4', label.size = 7, label=TRUE, pt.size = 1)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))
+dev.off()
+
+DefaultAssay(sample) <- 'SCT'
+Idents(sample) <- sample$SCT_snn_res.0.4
+rna.rnamarkers <- FindAllMarkers(sample, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./pre_DE_SCT_snn_res.0.4.csv", quote = FALSE)
+
+png(filename = "./rvf res 0_5.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(sample, reduction = 'umap', group.by = 'SCT_snn_res.0.5', label.size = 7, label=TRUE, pt.size = 1)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))
+dev.off()
+
+DefaultAssay(sample) <- 'SCT'
+Idents(sample) <- sample$SCT_snn_res.0.5
+rna.rnamarkers <- FindAllMarkers(sample, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./pre_DE_SCT_snn_res.0.5.csv", quote = FALSE)
+
+png(filename = "./rvf res 0_6.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(sample, reduction = 'umap', group.by = 'SCT_snn_res.0.6', label.size = 7, label=TRUE, pt.size = 1)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))
+dev.off()
+
+DefaultAssay(sample) <- 'SCT'
+Idents(sample) <- sample$SCT_snn_res.0.6
+rna.rnamarkers <- FindAllMarkers(sample, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./pre_DE_SCT_snn_res.0.6.csv", quote = FALSE)
+
+png(filename = "./rvf res 0_7.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(sample, reduction = 'umap', group.by = 'SCT_snn_res.0.7', label.size = 7, label=TRUE, pt.size = 1)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))
+dev.off()
+
+DefaultAssay(sample) <- 'SCT'
+Idents(sample) <- sample$SCT_snn_res.0.7
+rna.rnamarkers <- FindAllMarkers(sample, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./pre_DE_SCT_snn_res.0.7.csv", quote = FALSE)
+
+png(filename = "./rvf res 0_8.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(sample, reduction = 'umap', group.by = 'SCT_snn_res.0.8', label.size = 7, label=TRUE, pt.size = 1)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))
+dev.off()
+
+DefaultAssay(sample) <- 'SCT'
+Idents(sample) <- sample$SCT_snn_res.0.8
+rna.rnamarkers <- FindAllMarkers(sample, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./pre_DE_SCT_snn_res.0.8.csv", quote = FALSE)
+
+png(filename = "./rvf res 0_9.png", width = 25, height = 20, units = "cm", res = 300)
+DimPlot(sample, reduction = 'umap', group.by = 'SCT_snn_res.0.9', label.size = 7, label=TRUE, pt.size = 1)+ coord_fixed() +
+  theme(legend.text=element_text(size=25))
+dev.off()
+
+DefaultAssay(sample) <- 'SCT'
+Idents(sample) <- sample$SCT_snn_res.0.9
+rna.rnamarkers <- FindAllMarkers(sample, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.25)
+write.csv(rna.rnamarkers, file ="./pre_DE_SCT_snn_res.0.9.csv", quote = FALSE)
+
+```
+
+
+#POST computing cluster
+
+```{r}
+sample <- readRDS("D:/HLHS/2024 final version/23 rvf global object/RVF_normalized.rds")
+```
+
+```{r}
+DimPlot(sample, group.by = "SCT_snn_res.0.1", label = TRUE)
+DimPlot(sample, group.by = "SCT_snn_res.0.2", label = TRUE)
+DimPlot(sample, group.by = "SCT_snn_res.0.3", label = TRUE)
+DimPlot(sample, group.by = "SCT_snn_res.0.4", label = TRUE)
+DimPlot(sample, group.by = "SCT_snn_res.0.5", label = TRUE)
+DimPlot(sample, group.by = "SCT_snn_res.0.6", label = TRUE)
+DimPlot(sample, group.by = "SCT_snn_res.0.7", label = TRUE)
+DimPlot(sample, group.by = "SCT_snn_res.0.8", label = TRUE)
+DimPlot(sample, group.by = "SCT_snn_res.0.9", label = TRUE)
+```
+
+```{r}
+#cardiomyocyte
+FeaturePlot(sample, features = "RYR2")
+FeaturePlot(sample, features = "TNNT2")
+#endothelium
+FeaturePlot(sample, features = "PECAM1")
+FeaturePlot(sample, features = "VWF")
+#endocardium
+FeaturePlot(sample, features = "CDH11")
+FeaturePlot(sample, features = "NPR3")
+FeaturePlot(sample, features = "LEPR")
+#fibroblasts
+FeaturePlot(sample, features = "DCN")
+#myeloid
+FeaturePlot(sample, features = "ITGAM")
+FeaturePlot(sample, features = "C1QC")
+FeaturePlot(sample, features = "F13A1")
+#epicardium
+FeaturePlot(sample, features = "WT1")
+#neuron
+FeaturePlot(sample, features = "NRXN1")
+#lymphatics
+FeaturePlot(sample, features = "CCL21")
+FeaturePlot(sample, features = "LYVE1")
+#proliferating
+FeaturePlot(sample, features = "MKI67")
+#smc
+FeaturePlot(sample, features = "ACTA2")
+#pericyte
+FeaturePlot(sample, features = "KCNJ8")
+FeaturePlot(sample, features = "RGS5")
+#bcell
+FeaturePlot(sample, features = "MS4A1")
+#junk
+FeaturePlot(sample, features = "percent.mt")
+#adipocyte
+FeaturePlot(sample, features = "PLIN1")
+# t and nk cells
+FeaturePlot(sample, features = "IL7R")
+#pdc
+FeaturePlot(sample, features = "LILRB4")
+```
+
+# Annotate the Global Clusters
+```{r}
+fun <- function(x) {
+  if (x == "0") {"fibroblast"} 
+  else if (x == "1") {"cardiomyocyte"}
+  else if (x == "2") {"myeloid"}
+  else if (x == "3") {"endothelium"}
+  else if (x == "4") {"pericyte"}
+  else if (x == "5") {"endocardium"}
+  else if (x == "6") {"smc"}
+  else if (x == "7") {"adipocyte"}
+  else if (x == "8") {"lymphatics"}
+  else if (x == "9") {"fibroblast"}
+  else if (x == "10") {"NKT"}
+  else if (x == "11") {"fibroblast"}
+  else if (x == "12") {"neuron"}
+  else if (x == "13") {"cardiomyocyte"}
+  else if (x == "14") {"fibroblast"}
+  else if (x == "15") {"myeloid"}
+  else if (x == "16") {"cardiomyocyte"}
+}
+sample$cell.type <- mapply(fun, sample$SCT_snn_res.0.2)
+```
+
+```{r}
+DimPlot(sample, reduction = 'umap', group.by = 'cell.type',label.size = 4,label = TRUE)
+DimPlot(sample, reduction = 'umap', group.by = 'cell.type',label.size = 4,label = TRUE, split.by = "condition")
+```
+
+
+```{r}
+sample$cell.type <- factor(x = sample$cell.type, levels = c('endothelium', 'fibroblast', 'cardiomyocyte', 'myeloid', 'pericyte', 'endocardium', 'NKT', 'smc', 'lymphatics', 'adipocyte', 'neuron'))
+```
+
+```{r}
+png(filename = "./RVF annotation.png", width = 25, height = 20, units = "cm", res = 600)
+DimPlot(sample, reduction = 'umap', group.by = 'cell.type', label.size = 7, label = FALSE, pt.size = 1)+
+  theme(legend.text=element_text(size=10))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+
+
+```{r}
+png(filename = "./RVF annotation split.png", width = 65, height = 20, units = "cm", res = 600)
+DimPlot(sample, reduction = 'umap', group.by = 'cell.type', label.size = 7, label = FALSE, pt.size = 1, split.by = 'condition')+
+  theme(legend.text=element_text(size=10))+
+  scale_color_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))
+dev.off()
+```
+
+```{r}
+png(filename="./barplot rvf annotated.png", width=40, height=20, units="cm", res=600)
+ggplot(sample@meta.data, aes(x = condition, fill = cell.type)) +
+  geom_bar(position = "fill", width = 0.95) +
+  xlab("Sample") +
+  ylab("Proportion") +
+  theme(legend.title = element_blank())+ coord_fixed(ratio=5)  +
+  theme(legend.text=element_text(size=25)) +
+  scale_fill_manual(values = c("#920000","#004949","#009292","#ff6db6","#490092","#006ddb","#24ff24","orange","#b66dff","#6db6ff","yellow2","#ffb6db","#b6dbff","red", 'darkblue'))+
+  theme_bw()+
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(legend.text=element_text(size=25))+ 
+  theme(axis.text = element_text(size = 25))
+dev.off()
+```
+
+```{r}
+saveRDS(sample, "./rvf_annotated.rds")
+sample <- readRDS("./rvf_annotated.rds")
+```
+
+```{r}
+DimPlot(sample, group.by = "cell.type")
+```
+
+
+#subset populations of intereset for downstream analysis
+```{r}
+Idents(sample) <- "cell.type"
+
+endothelium <- subset(sample, idents = c('endothelium'))
+saveRDS(endothelium, "./rvf_endothelium.rds")
+rm(endothelium)
+gc()
+
+fibroblast <- subset(sample, idents = c('fibroblast'))
+saveRDS(fibroblast, "./rvf_fibroblast.rds")
+rm(fibroblast)
+gc()
+
+cardiomyocyte <- subset(sample, idents = c('cardiomyocyte'))
+saveRDS(cardiomyocyte, "./rvf_cardiomyocyte.rds")
+rm(cardiomyocyte)
+gc()
+
+myeloid <- subset(sample, idents = c('myeloid'))
+saveRDS(myeloid, "./rvf_myeloid.rds")
+rm(myeloid)
+gc()
+
+pericyte <- subset(sample, idents = c('pericyte'))
+saveRDS(pericyte, "./rvf_pericyte.rds")
+rm(pericyte)
+gc()
+
+endocardium <- subset(sample, idents = c('endocardium'))
+saveRDS(endocardium, "./rvf_endocardium.rds")
+rm(endocardium)
+gc()
+
+nkt <- subset(sample, idents = c('NKT'))
+saveRDS(nkt, "./rvf_nkt.rds")
+rm(nkt)
+gc()
+
+smc <- subset(sample, idents = c('smc'))
+saveRDS(smc, "./rvf_smc.rds")
+rm(smc)
+gc()
+
+lymphatic <- subset(sample, idents = c('lymphatics'))
+saveRDS(lymphatic, "./rvf_lymphatics.rds")
+rm(lymphatic)
+gc()
+
+adipocyte <- subset(sample, idents = c('adipocyte'))
+saveRDS(adipocyte, "./rvf_adipocyte.rds")
+rm(adipocyte)
+gc()
+
+neuron <- subset(sample, idents = c('neuron'))
+saveRDS(neuron, "./rvf_neuron.rds")
+rm(neuron)
+gc()
+```
+
+
+
+
+
+
