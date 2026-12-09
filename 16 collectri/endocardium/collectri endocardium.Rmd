@@ -1,0 +1,218 @@
+
+```{r}
+library(Seurat)
+library(dorothea)
+library(decoupleR)
+library(ggplot2)
+library(dplyr)
+library(tibble)
+library(tidyr)
+library(patchwork)
+library(pheatmap)
+```
+
+#working directory
+```{r}
+setwd("D:/HLHS/2024 final version/28 collectri/endocardium")
+```
+
+```{r}
+endocardium <- readRDS("D:/HLHS/2024 final version/5 hlhs cleaning/2 endocardium/hlhs_subset_cleaned_annotated.rds")
+```
+
+```{r}
+DimPlot(endocardium, reduction = "umap", group.by = "annotation", split.by = "condition")
+```
+
+#using CollecTRI, a improved DoRothEA
+```{r}
+net <- get_collectri(organism='human', split_complexes=FALSE)
+net
+```
+
+```{r}
+# Extract the normalized log-transformed counts
+# using SCT assay
+mat <- as.matrix(endocardium@assays$SCT@data)
+
+# Run ulm
+acts <- run_ulm(mat=mat, net=net, .source='source', .target='target',
+                .mor='mor', minsize = 5)
+acts
+```
+
+#visualization
+```{r}
+# Extract ulm and store it in tfsulm in pbmc
+endocardium[['tfsulm']] <- acts %>%
+  pivot_wider(id_cols = 'source', names_from = 'condition',
+              values_from = 'score') %>%
+  column_to_rownames('source') %>%
+  Seurat::CreateAssayObject(.)
+
+# Change assay
+DefaultAssay(object = endocardium) <- "tfsulm"
+
+# Scale the data
+endocardium <- ScaleData(endocardium)
+endocardium@assays$tfsulm@data <- endocardium@assays$tfsulm@scale.data
+```
+
+```{r}
+Idents(endocardium) <- "annotation"
+```
+
+
+```{r}
+p1 <- DimPlot(endocardium, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(endocardium, features = c("FOS")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('FOS activity')
+DefaultAssay(object = endocardium) <- "SCT"
+p3 <- FeaturePlot(endocardium, features = c("FOS")) + ggtitle('FOS expression')
+DefaultAssay(object = endocardium) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./FOS activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+p1 <- DimPlot(endocardium, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(endocardium, features = c("JUN")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('JUN activity')
+DefaultAssay(object = endocardium) <- "SCT"
+p3 <- FeaturePlot(endocardium, features = c("JUN")) + ggtitle('JUN expression')
+DefaultAssay(object = endocardium) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./JUN activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+p1 <- DimPlot(endocardium, reduction = "umap", label = TRUE, pt.size = 0.5) + 
+  NoLegend() + ggtitle('Cell types')
+p2 <- (FeaturePlot(endocardium, features = c("STAT3")) & 
+  scale_colour_gradient2(low = 'blue', mid = 'white', high = 'red')) +
+  ggtitle('STAT3 activity')
+DefaultAssay(object = endocardium) <- "SCT"
+p3 <- FeaturePlot(endocardium, features = c("STAT3")) + ggtitle('STAT3 expression')
+DefaultAssay(object = endocardium) <- "tfsulm"
+p1 | p2 | p3
+
+png(filename = "./STAT3 activity collectri.png", width = 22, height = 10, units = "cm", res = 300)
+p2 | p3
+dev.off()
+```
+
+```{r}
+Idents(endocardium) <- "annotation"
+```
+
+```{r}
+n_tfs <- 25
+# Extract activities from object as a long dataframe
+df <- t(as.matrix(endocardium@assays$tfsulm@data)) %>%
+  as.data.frame() %>%
+  mutate(cluster = Idents(endocardium)) %>%
+  pivot_longer(cols = -cluster, names_to = "source", values_to = "score") %>%
+  group_by(cluster, source) %>%
+  summarise(mean = mean(score))
+
+# Get top tfs with more variable means across clusters
+tfs <- df %>%
+  group_by(source) %>%
+  summarise(std = sd(mean)) %>%
+  arrange(-abs(std)) %>%
+  head(n_tfs) %>%
+  pull(source)
+
+# Subset long data frame to top tfs and transform to wide matrix
+top_acts_mat <- df %>%
+  filter(source %in% tfs) %>%
+  pivot_wider(id_cols = 'cluster', names_from = 'source',
+              values_from = 'mean') %>%
+  column_to_rownames('cluster') %>%
+  as.matrix()
+
+# Choose color palette
+palette_length = 100
+my_color = colorRampPalette(c("Darkblue", "white","red"))(palette_length)
+
+my_breaks <- c(seq(-3, 0, length.out=ceiling(palette_length/2) + 1),
+               seq(0.05, 3, length.out=floor(palette_length/2)))
+
+# Plot
+pheatmap(top_acts_mat, border_color = NA, color=my_color, breaks = my_breaks) 
+```
+
+```{r}
+Idents(endocardium) <- "condition"
+```
+
+
+```{r}
+n_tfs <- 25
+# Extract activities from object as a long dataframe
+df <- t(as.matrix(endocardium@assays$tfsulm@data)) %>%
+  as.data.frame() %>%
+  mutate(cluster = Idents(endocardium)) %>%
+  pivot_longer(cols = -cluster, names_to = "source", values_to = "score") %>%
+  group_by(cluster, source) %>%
+  summarise(mean = mean(score))
+
+# Get top tfs with more variable means across clusters
+tfs <- df %>%
+  group_by(source) %>%
+  summarise(std = sd(mean)) %>%
+  arrange(-abs(std)) %>%
+  head(n_tfs) %>%
+  pull(source)
+
+# Subset long data frame to top tfs and transform to wide matrix
+top_acts_mat <- df %>%
+  filter(source %in% tfs) %>%
+  pivot_wider(id_cols = 'cluster', names_from = 'source',
+              values_from = 'mean') %>%
+  column_to_rownames('cluster') %>%
+  as.matrix()
+
+# Choose color palette
+palette_length = 100
+my_color = colorRampPalette(c("Darkblue", "white","red"))(palette_length)
+
+my_breaks <- c(seq(-3, 0, length.out=ceiling(palette_length/2) + 1),
+               seq(0.05, 3, length.out=floor(palette_length/2)))
+
+# Plot
+pheatmap(top_acts_mat, border_color = NA, color=my_color, breaks = my_breaks) 
+```
+
+```{r}
+endocardium_tfsulm <- GetAssayData(endocardium, assay = "tfsulm", slot = "data")
+```
+
+```{r}
+endocardium_tfsulm <- as.data.frame(as.matrix(endocardium_tfsulm))
+```
+
+```{r}
+write.csv(endocardium_tfsulm, file = "endocardium_tfsulm.csv", row.names = TRUE)
+```
+
+```{r}
+test <- read.csv("./endocardium_tfsulm.csv", row.names = 1, check.names = FALSE)
+```
+
+```{r}
+
+```
+
+
+
